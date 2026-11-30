@@ -415,7 +415,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 22:00 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 22:15 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -554,13 +554,29 @@
     <p class="muted" style="font-size:14px;margin:8px 0 0">„Songs neu laden“, wenn du in Spotify Songs zur Playlist hinzugefügt oder entfernt hast.</p>
   </section>
   <section>
+    <label>⚡ Dancebanger</label>
+    <label class="switch" style="margin-bottom:10px"><input type="checkbox" id="optBanger" checked> In jeder Runde mindestens ein Banger</label>
+    <div id="bgCount" style="font-weight:600;margin-bottom:10px"></div>
+    <div class="row">
+      <button id="bgCopy" class="small ghost">Song-Liste kopieren</button>
+      <button id="bgEdit" class="small ghost">Banger auswählen</button>
+    </div>
+    <div id="bgEditor" class="hidden" style="margin-top:10px">
+      <input id="bgSearch" type="search" placeholder="Song suchen …" autocomplete="off">
+      <div id="bgList" style="max-height:300px;overflow:auto;margin-top:8px;background:#fff;padding:6px;box-shadow:inset 0 0 0 3px var(--ink)"></div>
+    </div>
+    <label for="bgPaste" style="margin-top:12px">Banger-Liste einfügen (z. B. von Claude)</label>
+    <textarea id="bgPaste" rows="3" placeholder="12. Mr. Brightside – The Killers&#10;27. Boom, Boom, Boom, Boom!! – Vengaboys"></textarea>
+    <div class="row" style="margin-top:8px"><button id="bgImport" class="small">Übernehmen</button><span id="bgMsg" class="muted" style="font-size:14px"></span></div>
+  </section>
+  <section>
     <label>Sonstiges</label>
     <div class="row">
       <button id="btnSetup" class="small ghost">Zur Einrichtung</button>
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 22:00 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 22:15 · Candy</p>
   </section>
 </div></div></div>
 
@@ -956,6 +972,7 @@ async function startHostApp(){
     const st = LS.get('state', null) || {};
     st.room = 'demo'; st.minVote = 15; st.lead = 25; LS.set('state', st);
     LS.set('fb', 'demo'); LS.set('playlist', { id:'demo', name:'Vorschau-Playlist' });
+    if (!LS.get('bangers', null)){ LS.set('bangers', ['demo4','demo5','demo7','demo8','demo10']); BANGERS = new Set(LS.get('bangers', [])); }
     startParty(); return;
   }
   try{ await SP.handleCallback(); }catch(e){ toast('Anmeldung fehlgeschlagen: ' + e.message); }
@@ -1375,6 +1392,23 @@ function setupDrawer(link){
   const pl = LS.get('playlist', null);
   $('curPl').textContent = pl ? `${pl.name} · ${TRACKS.length} Songs` : '–';
   $('btnPl').onclick = () => { LS.set('running', false); LS.set('plFocus', true); location.href = REDIRECT; };
+  $('optBanger').checked = S.banger !== false;
+  $('optBanger').onchange = () => { S.banger = $('optBanger').checked; saveS(); };
+  updBgCount();
+  $('bgCopy').onclick = () => {
+    const txt = songList();
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+      () => toast(`${TRACKS.length} Songs kopiert – jetzt einfach bei Claude einfügen.`, true),
+      () => { $('bgPaste').value = txt; $('bgPaste').select(); toast('Kopieren ging nicht automatisch – die Liste steht im Feld unten, bitte mit Cmd+C kopieren.'); });
+  };
+  $('bgEdit').onclick = () => { $('bgEditor').classList.toggle('hidden'); renderBgList(); };
+  $('bgSearch').oninput = renderBgList;
+  $('bgImport').onclick = () => {
+    const r = importBangers($('bgPaste').value);
+    $('bgMsg').textContent = `${r.hit} Banger übernommen` + (r.miss.length ? ` · ${r.miss.length} nicht gefunden` : '');
+    if (r.miss.length) toast('Nicht gefunden: ' + r.miss.slice(0, 5).join(' / ') + (r.miss.length > 5 ? ' …' : ''));
+    if (!$('bgEditor').classList.contains('hidden')) renderBgList();
+  };
   $('btnReload').onclick = async () => {
     try{ await loadTracks(true); $('curPl').textContent = `${pl.name} · ${TRACKS.length} Songs`; toast(`${TRACKS.length} Songs geladen – gilt ab der nächsten Runde.`, true); }
     catch(e){ toast(e.message); }
@@ -1420,6 +1454,34 @@ async function pushNow(){
 }
 
 /* ---------- Rounds ---------- */
+/* ---------- Dancebanger: Liste (Track-IDs) im Browser gespeichert ---------- */
+let BANGERS = new Set(LS.get('bangers', []));
+function saveBangers(){ LS.set('bangers', [...BANGERS]); updBgCount(); }
+function updBgCount(){ const el = $('bgCount'); if (el) el.textContent = `${TRACKS.filter(t => BANGERS.has(t.id)).length} von ${TRACKS.length} Songs sind Banger`; }
+const normT = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)|\[.*?\]|-\s*(remaster|radio|single|edit|version|mix).*$/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function songList(){ return TRACKS.map((t, i) => `${i + 1}. ${t.name} – ${t.artist}`).join('\n'); }
+function importBangers(text){
+  const lines = String(text || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+  let hit = 0; const miss = [];
+  for (const line of lines){
+    const m = line.match(/^\s*(\d+)[.):\s-]+\s*(.*)$/);
+    const rest = (m ? m[2] : line).replace(/^[-*•⚡\s]+/, '');
+    const title = normT(rest.split(/\s+[–—-]\s+/)[0]);
+    let t = null;
+    if (m){ const c = TRACKS[+m[1] - 1]; if (c && (!title || normT(c.name).startsWith(title.slice(0, 8)) || title.startsWith(normT(c.name).slice(0, 8)))) t = c; }
+    if (!t && title) t = TRACKS.find(x => normT(x.name) === title) || TRACKS.find(x => normT(x.name).startsWith(title) || title.startsWith(normT(x.name)));
+    if (t){ BANGERS.add(t.id); hit++; } else miss.push(rest);
+  }
+  saveBangers();
+  return { hit, miss };
+}
+function renderBgList(){
+  const q = normT($('bgSearch').value);
+  $('bgList').innerHTML = TRACKS.map((t, i) => (!q || normT(t.name + ' ' + t.artist).includes(q))
+    ? `<label class="switch" style="padding:4px 2px;font-size:15px"><input type="checkbox" data-id="${esc(t.id)}" ${BANGERS.has(t.id) ? 'checked' : ''}> ${i + 1}. ${esc(t.name)} – <span class="muted">${esc(t.artist)}</span></label>` : '').join('');
+  $('bgList').querySelectorAll('input').forEach(cb => cb.onchange = () => { cb.checked ? BANGERS.add(cb.dataset.id) : BANGERS.delete(cb.dataset.id); saveBangers(); });
+}
+
 function pickCandidates(){
   const curId = NP && NP.track && NP.track.id;
   const lastCands = new Set((S.cands || []).map(c => c.id));
@@ -1433,7 +1495,16 @@ function pickCandidates(){
   }
   const a = pool.slice();
   for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a.slice(0, 4).map(t => ({ id:t.id, uri:t.uri, name:t.name, artist:t.artist, img:t.img, sm:t.sm || t.img }));
+  const four = a.slice(0, 4);
+  // Regel: mindestens ein Dancebanger unter den vier
+  if (S.banger !== false && BANGERS.size && !four.some(t => BANGERS.has(t.id))){
+    const recent = new Set(S.played.slice(-10));
+    const cand = a.slice(4).filter(t => BANGERS.has(t.id));
+    const fallback = TRACKS.filter(t => BANGERS.has(t.id) && t.id !== curId && !recent.has(t.id) && !four.includes(t));
+    const b = cand[Math.floor(Math.random() * cand.length)] || fallback[Math.floor(Math.random() * fallback.length)];
+    if (b) four[Math.floor(Math.random() * four.length)] = b;
+  }
+  return four.map(t => ({ id:t.id, uri:t.uri, name:t.name, artist:t.artist, img:t.img, sm:t.sm || t.img }));
 }
 
 async function startRound(){
