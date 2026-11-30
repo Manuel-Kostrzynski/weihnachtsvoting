@@ -4,233 +4,239 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Was läuft als Nächstes?</title>
-<meta name="theme-color" content="#008080">
+<meta name="theme-color" content="#5a4fcf">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   /* =====================================================================
-     Retro-Look: Windows 3.1 / 486er-Pixeloptik (VGA-16-Farben-Palette)
+     Pixel-Widget-Look: dunkle Karten mit dicken, farbigen Pixel-Rahmen
+     (Rahmenfarbe passt sich dem Album-Cover an), Pastell-Himmel, Pixel-Schrift
      ===================================================================== */
   :root{
-    --face:#c0c0c0; --hi:#ffffff; --lo:#808080; --dk:#000000;
-    --navy:#000080; --teal:#008080; --yellow:#ffff00; --mag:#ff00ff; --cyan:#00ffff; --lime:#00ff00; --red:#ff0000;
-    --px:'Pixelify Sans','VT323',ui-monospace,monospace;
-    --px2:'Press Start 2P','VT323',ui-monospace,monospace;
-    --lcd:'VT323',ui-monospace,monospace;
+    --ink:#1b1433; --ink2:#2b2152; --cream:#fff4e2; --cream2:#ffe7c2;
+    --red:#ff3b5c; --yellow:#ffd23f; --green:#3dff8f; --cyan:#4de3ff; --pink:#ff7ad9; --purple:#9b7bff;
+    --txt:#ffffff; --muted:#b9b0e0;
+    --f:'Pixelify Sans',ui-monospace,monospace;
+    --f2:'Silkscreen','Pixelify Sans',ui-monospace,monospace;
+    --f3:'Press Start 2P','Silkscreen',ui-monospace,monospace;
+    /* Pixel-Ecken: zwei Treppenstufen */
+    --steps:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+    --steps-s:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px));
+    --outline:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(5px 6px 0 rgba(20,10,50,.45));
   }
   *{box-sizing:border-box}
-  html,body{margin:0;color:#000;font-family:var(--px);font-size:17px;-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale;font-smooth:never}
-  body{min-height:100vh;background:var(--teal)}
+  html,body{margin:0;color:var(--txt);font-family:var(--f);font-size:17px;-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale}
+  body{min-height:100vh;background:linear-gradient(180deg,#4b43c4 0%,#8f74e6 42%,#e9a2d8 78%,#ffd9e8 100%) fixed}
   h1,h2,h3{margin:0;font-weight:700}
-  a{color:var(--navy)}
-  code{font-family:var(--lcd);font-size:19px;background:#fff;color:#000;padding:1px 6px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);word-break:break-all;display:inline-block}
+  a{color:var(--yellow)}
   .hidden{display:none!important}
-  .muted{color:#3a3a3a}
+  .muted{color:var(--muted)}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .cover{background:#000 center/cover no-repeat;flex:none;image-rendering:pixelated;image-rendering:crisp-edges}
+  .cover{background:#000 center/cover no-repeat;flex:none}
 
-  /* ---------- Bausteine: Knöpfe, Eingaben, Fenster ---------- */
-  button{font:600 16px/1 var(--px);color:#000;background:var(--face);cursor:pointer;padding:9px 16px;border-radius:0;
-    border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -2px -2px 0 var(--lo),0 0 0 1px var(--dk)}
-  button:active:not(:disabled){border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 2px 2px 0 var(--lo),0 0 0 1px var(--dk);transform:translate(1px,1px)}
-  button:focus-visible{outline:1px dotted #000;outline-offset:-6px}
-  button:disabled{color:var(--lo);text-shadow:1px 1px 0 #fff;cursor:default}
-  button.small{padding:7px 12px;font-size:15px}
-  button.ghost{}
-  input,select,textarea{font:400 17px var(--px);width:100%;padding:8px 10px;border-radius:0;background:#fff;color:#000;
-    border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk)}
-  input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy)}
-  input[type=range]{padding:0;border:0;box-shadow:none;background:transparent;accent-color:var(--navy)}
-  label{display:block;font-size:15px;margin:0 0 6px;font-weight:600}
+  /* ---------- Pixel-Karte ---------- */
+  .card{filter:var(--outline);--c:var(--red)}
+  .px{background:var(--c);padding:4px;clip-path:var(--steps);height:100%;transition:background-color .6s steps(4)}
+  .px>.in{background:var(--ink);clip-path:var(--steps);height:100%;padding:14px}
+  .card.cream .px>.in{background:var(--cream);color:var(--ink)}
+  .pill{display:inline-block;filter:var(--outline);--c:var(--red)}
+  .pill>span{display:block;background:var(--c);padding:4px;clip-path:var(--steps)}
+  .pill>span>b{display:block;background:var(--cream);color:var(--c);clip-path:var(--steps);padding:10px 26px;font:700 clamp(16px,1.6vw,30px)/1 var(--f2);letter-spacing:.02em;text-shadow:2px 2px 0 rgba(27,20,51,.18)}
 
-  .win{background:var(--face);border:3px solid var(--face);box-shadow:0 0 0 1px var(--dk),inset 0 0 0 1px var(--lo),7px 7px 0 rgba(0,0,0,.55)}
-  .tb{display:flex;align-items:stretch;height:30px;background:var(--navy);color:#fff;border:1px solid var(--dk);margin-bottom:0}
-  .tb .sys,.tb .mx{width:28px;flex:none;background:var(--face);display:grid;place-items:center;border-color:var(--dk);border-style:solid;border-width:0}
-  .tb .sys{border-right-width:1px}
-  .tb .sys::after{content:'';width:15px;height:4px;background:#fff;border:1px solid #000;box-shadow:1px 1px 0 var(--lo)}
-  .tb .mx{border-left-width:1px;box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 #fff}
-  .tb .mx::after{content:'';border:6px solid transparent;border-top:7px solid #000;margin-top:7px}
-  .tb .mx.up::after{border-top:0;border-bottom:7px solid #000;margin-top:-7px}
-  .tb .ttl{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font:400 12px var(--px2);letter-spacing:.06em;white-space:nowrap;overflow:hidden;padding:0 8px}
-  .win .body{padding:12px;background:var(--face)}
-  .inset{background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk)}
-  .lcd{font-family:var(--lcd);background:#000;color:var(--lime);padding:2px 10px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);letter-spacing:.05em}
-  /* Segment-Fortschrittsbalken wie bei Windows-Installationen */
-  .seg{height:22px;padding:2px;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);overflow:hidden}
-  .seg>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--navy) 0 12px,transparent 12px 15px);transition:width .6s steps(6)}
+  /* ---------- Knöpfe & Eingaben ---------- */
+  button{font:700 15px/1 var(--f2);color:var(--ink);background:var(--cream);cursor:pointer;padding:11px 16px;border:0;border-radius:0;clip-path:var(--steps-s);
+    box-shadow:inset 0 0 0 3px var(--ink),inset -3px -5px 0 3px rgba(27,20,51,.18)}
+  button:active:not(:disabled){box-shadow:inset 0 0 0 3px var(--ink),inset 3px 4px 0 3px rgba(27,20,51,.18);transform:translateY(2px)}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary,#startBtn,#loginBtn,#saveVideos,#btnClose{background:var(--red);color:#fff}
+  button.small{padding:9px 12px;font-size:13px}
+  input,select,textarea{font:500 17px var(--f);width:100%;padding:10px 12px;border:0;border-radius:0;background:var(--cream);color:var(--ink);clip-path:var(--steps-s);box-shadow:inset 0 0 0 3px var(--ink),inset 3px 4px 0 3px rgba(27,20,51,.12)}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);clip-path:none;box-shadow:none}
+  input[type=range]{padding:0;background:transparent;clip-path:none;box-shadow:none;accent-color:var(--red)}
+  label{display:block;font:700 13px var(--f2);margin:0 0 8px;color:var(--yellow)}
+  code{font:500 16px var(--f);background:var(--ink2);color:var(--cyan);padding:4px 8px;word-break:break-all;display:inline-block;clip-path:var(--steps-s)}
+  /* Pixel-Fortschrittsbalken mit Knopf */
+  .pbar{position:relative;height:14px;background:var(--ink2);clip-path:var(--steps-s);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+  .pbar>i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);transition:width .7s steps(8)}
+  .pbar.knob>i::after{content:'';position:absolute;right:-6px;top:-3px;width:12px;height:20px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+  .pbar.knob{overflow:visible;clip-path:none}
 
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:min(92vw,640px);
-    background:var(--face);color:#000;padding:0;font-size:16px;box-shadow:0 0 0 1px #000,6px 6px 0 rgba(0,0,0,.5);border:3px solid var(--face)}
-  .toast{padding:0 14px 12px;line-height:1.4}
-  .toast::before{content:'⚠ FEHLER';display:block;background:var(--navy);color:#fff;font:400 11px var(--px2);padding:7px 10px;letter-spacing:.06em;margin:0 -14px 10px}
-  .toast.info::before{content:'i INFO'}
-  .snow{display:none}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:min(92vw,640px);background:var(--cream);color:var(--ink);padding:14px 18px;font-size:16px;line-height:1.4;
+    clip-path:var(--steps);box-shadow:inset 0 0 0 4px var(--red)}
+  .toast.info{box-shadow:inset 0 0 0 4px var(--purple)}
 
-  /* ---------- Einrichtung (SETUP.EXE) ---------- */
-  .setup{max-width:820px;margin:0 auto;padding:30px 16px 80px}
-  .setup>.win>.body{padding:18px}
-  .setup h1{font:400 clamp(18px,3vw,28px)/1.35 var(--px2);margin:4px 0 10px;color:var(--navy)}
-  .eyebrow{font:400 11px var(--px2);letter-spacing:.08em;color:#000;text-transform:uppercase}
-  .step{position:relative;border:2px groove #fff;padding:22px 16px 16px;margin-top:22px}
-  .step h3{position:absolute;top:-12px;left:10px;background:var(--face);padding:0 8px;font:700 17px var(--px);display:flex;gap:8px;align-items:center}
-  .num{width:24px;height:24px;display:inline-grid;place-items:center;background:var(--navy);color:#fff;font:400 11px var(--px2)}
-  .step.done .num{background:#008000}
-  .step p{margin:4px 0 12px;line-height:1.45}
-  .pl-list{display:grid;gap:0;max-height:340px;overflow:auto;margin-top:10px;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
-  .pl{display:flex;gap:10px;align-items:center;padding:6px 8px;border:0;box-shadow:none;background:#fff;text-align:left;font-weight:500;width:100%}
-  .pl:active:not(:disabled){transform:none;box-shadow:none;border:0}
-  .pl.sel{background:var(--navy);color:#fff}
-  .pl.sel .muted{color:#ccc}
-  .pl.dim{opacity:.5}
-  .pl .cover{width:40px;height:40px}
-
-  /* ---------- Beamer (Host) ---------- */
+  /* ---------- Himmel / Funkeln (wenn kein Video läuft) ---------- */
+  #sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  #sky i{position:absolute;width:var(--s);height:var(--s);background:#fff;opacity:.9;
+    clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:twinkle var(--d) steps(3) infinite}
+  @keyframes twinkle{50%{transform:scale(.4);opacity:.3}}
+  #sky .lbl{position:absolute;right:2vw;bottom:2vh;font:700 12px var(--f2);color:var(--ink);background:var(--cream);padding:8px 12px;clip-path:var(--steps-s)}
   #bgv{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#000}
   #bgv iframe,#bgvPlayer{position:absolute;top:50%;left:50%;width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;transform:translate(-50%,-50%) scale(1.15);border:0}
-  #bgvShade{position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(0,0,0,var(--shade,.2))}
-  /* leichte Scanlines für den Röhrenmonitor-Look */
-  #scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
-  /* Platzhalter-Hintergrund (Vorschau / ohne Video): Synthwave-Gitter */
-  #synth{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(#1a0033 0%,#4b0a6e 45%,#ff2fa0 58%,#14002a 58.2%)}
-  #synth .sun{position:absolute;left:50%;top:22%;width:34vh;height:34vh;transform:translateX(-50%);border-radius:50%;
-    background:repeating-linear-gradient(180deg,#ffe14d 0 14px,#ff3fa4 14px 16px),linear-gradient(#ffe14d,#ff3fa4);
-    -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 67%,#000 67% 74%,transparent 74% 76%,#000 76%);mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 67%,#000 67% 74%,transparent 74% 76%,#000 76%)}
-  #synth .grid{position:absolute;left:-50%;right:-50%;top:58%;height:80%;transform-origin:top;transform:perspective(40vh) rotateX(62deg);
-    background:repeating-linear-gradient(90deg,#ff3fd0 0 3px,transparent 3px 8vw),repeating-linear-gradient(0deg,#ff3fd0 0 3px,transparent 3px 8vh);animation:gridmove 1.2s linear infinite}
-  @keyframes gridmove{to{background-position:0 0,0 8vh}}
-  #synth .lbl{position:absolute;right:2vw;bottom:2vh;font:400 11px var(--px2);color:#fff;background:rgba(0,0,0,.6);padding:8px 10px}
+  #bgvShade{position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(20,10,50,var(--shade,.15))}
+  #scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 
-  .host{display:grid;grid-template-columns:minmax(560px,46vw) 1fr minmax(210px,15vw);gap:2vw;padding:2.2vw;min-height:100vh;position:relative;z-index:2;align-items:start}
-  .host main{display:grid;gap:2.2vw}
-  .np{display:flex;gap:16px;align-items:center}
-  .np .cover{width:clamp(72px,6.5vw,120px);height:clamp(72px,6.5vw,120px);border:2px solid #000}
-  .np h2{font:700 clamp(20px,2vw,36px)/1.1 var(--px)}
-  .np .artist{font-size:clamp(14px,1.1vw,20px);margin:4px 0 10px}
-  .status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
-  .status h2{font:700 clamp(18px,1.6vw,30px)/1.15 var(--px)}
-  .pill{font-size:clamp(20px,1.7vw,32px)}
-  .cands{display:grid;gap:0;padding:4px}
-  .cand{display:flex;gap:12px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px dotted var(--lo);position:relative}
-  .cand:last-child{border-bottom:0}
-  .cand .rk{font:400 clamp(14px,1.2vw,22px) var(--px2);width:1.8em;text-align:center;flex:none}
-  .cand .cover{width:clamp(54px,4.6vw,84px);height:clamp(54px,4.6vw,84px);border:2px solid #000}
+  /* ---------- Einrichtung ---------- */
+  .setup{max-width:840px;margin:0 auto;padding:30px 16px 80px;position:relative;z-index:2}
+  .setup .head{text-align:center;margin-bottom:22px}
+  .setup h1{font:400 clamp(16px,2.4vw,24px)/1.4 var(--f3);margin:14px 0 6px;color:#fff;text-shadow:3px 3px 0 var(--ink)}
+  .setup .intro{color:#fff;text-shadow:2px 2px 0 rgba(27,20,51,.6)}
+  .eyebrow{font:700 12px var(--f2);letter-spacing:.08em;color:var(--cream)}
+  .step{margin-top:20px}
+  .step h3{font:700 18px var(--f2);display:flex;gap:10px;align-items:center;margin-bottom:10px;color:var(--yellow)}
+  .num{width:28px;height:28px;display:inline-grid;place-items:center;background:var(--red);color:#fff;font:400 12px var(--f3);clip-path:var(--steps-s)}
+  .step.done .num{background:var(--green);color:var(--ink)}
+  .step p{margin:4px 0 12px;line-height:1.45}
+  .pl-list{display:grid;gap:4px;max-height:340px;overflow:auto;margin-top:10px;padding:6px;background:var(--ink2);clip-path:var(--steps-s)}
+  .pl{display:flex;gap:10px;align-items:center;padding:6px 8px;background:var(--ink);color:#fff;box-shadow:none;text-align:left;font:500 16px var(--f);width:100%;clip-path:var(--steps-s)}
+  .pl:active:not(:disabled){box-shadow:none}
+  .pl.sel{background:var(--red)}
+  .pl.sel .muted{color:#ffe}
+  .pl.dim{opacity:.45}
+  .pl .cover{width:42px;height:42px}
+
+  /* ---------- Beamer (Host) ---------- */
+  .host{display:grid;grid-template-columns:minmax(560px,44vw) 1fr minmax(230px,16vw);gap:2vw;padding:2.2vw;min-height:100vh;position:relative;z-index:2;align-items:start}
+  .host main{display:grid;gap:1.4vw}
+  .titlepill{justify-self:start}
+  /* Jetzt läuft – wie ein Musik-Widget */
+  .npcard .in{display:flex;gap:18px;align-items:center}
+  .npcard .txt{flex:1;min-width:0}
+  .marq{white-space:nowrap;overflow:hidden}
+  .marq>span{display:inline-block}
+  .marq.run>span{padding-left:0;animation:marq var(--md,12s) linear infinite}
+  @keyframes marq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--mx,0))}}
+  .npcard .eb{font:700 clamp(11px,.8vw,15px) var(--f2);color:var(--c);margin-bottom:6px;filter:brightness(1.3)}
+  .npcard h2{font:700 clamp(20px,1.9vw,36px)/1.15 var(--f)}
+  .npcard .artist{font-size:clamp(14px,1.05vw,20px);color:var(--muted);margin:4px 0 12px}
+  .npcard .times{display:flex;justify-content:space-between;font:700 clamp(11px,.8vw,15px) var(--f2);color:var(--muted);margin-top:8px}
+  .npcard .cover{width:clamp(90px,7.5vw,140px);height:clamp(90px,7.5vw,140px);clip-path:var(--steps);box-shadow:inset 0 0 0 4px var(--c)}
+  .npcard .cvwrap{padding:4px;background:var(--c);clip-path:var(--steps)}
+  .npcard .cvwrap .cover{box-shadow:none}
+
+  .status{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .status h2{font:700 clamp(18px,1.5vw,28px)/1.15 var(--f2);color:#fff;text-shadow:3px 3px 0 var(--ink)}
+  .timer{font:400 clamp(14px,1.2vw,24px) var(--f3);color:var(--ink);background:var(--yellow);padding:10px 14px;clip-path:var(--steps-s);box-shadow:inset 0 0 0 3px var(--ink)}
+  .cands{display:grid;gap:1vw}
+  .cand .in{display:flex;gap:14px;align-items:center;padding:10px 14px}
+  .cand .rk{font:400 clamp(14px,1.2vw,22px) var(--f3);width:1.6em;text-align:center;flex:none;color:var(--c);filter:brightness(1.25)}
+  .cand .cvwrap{padding:3px;background:var(--c);clip-path:var(--steps-s);flex:none}
+  .cand .cover{width:clamp(58px,4.6vw,88px);height:clamp(58px,4.6vw,88px);clip-path:var(--steps-s)}
   .cand .meta{flex:1;min-width:0}
   .cand .meta .t,.cand .meta .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cand .t{font:700 clamp(16px,1.35vw,26px)/1.15 var(--px)}
-  .cand .a{font-size:clamp(13px,1vw,18px);color:#333;margin:2px 0 6px}
-  .cand .seg{height:16px}
-  .cand .score{text-align:right;min-width:4.6em}
-  .cand .pct{font:400 clamp(16px,1.5vw,28px) var(--px2)}
-  .cand .cnt{font-size:14px;color:#333;margin-top:6px}
-  .cand.lead{background:var(--navy);color:#fff}
-  .cand.lead .a,.cand.lead .cnt{color:#cfd3ff}
-  .cand.lead .rk::before{content:'★';color:var(--yellow);margin-right:2px}
-  .cand.lead .seg{border-color:#fff #000 #000 #fff}
-  .cand.lead .seg>i{background:repeating-linear-gradient(90deg,var(--yellow) 0 12px,transparent 12px 15px)}
-  .cand.win{background:var(--navy);color:#fff;outline:3px dashed var(--yellow);outline-offset:-5px;animation:winblink .5s steps(2) 6}
-  .cand.win .a,.cand.win .cnt{color:#cfd3ff}
-  .cand.lose{opacity:.55}
+  .cand .t{font:700 clamp(16px,1.3vw,26px)/1.15 var(--f)}
+  .cand .a{font-size:clamp(13px,.95vw,18px);color:var(--muted);margin:2px 0 8px}
+  .cand .score{text-align:right;min-width:4.4em}
+  .cand .pct{font:400 clamp(16px,1.4vw,28px) var(--f3);color:#fff}
+  .cand .cnt{font:700 13px var(--f2);color:var(--muted);margin-top:8px}
+  .cand.lead .px>.in{background:var(--ink2)}
+  .cand.lead .rk::before{content:'♛';display:block;font:400 clamp(14px,1.2vw,22px) var(--f);color:var(--yellow);animation:blink .6s steps(2) infinite}
+  .cand.lead{animation:glow 1.2s steps(2) infinite}
+  @keyframes glow{50%{filter:var(--outline) drop-shadow(0 0 0 var(--c)) brightness(1.15)}}
+  .cand.win{animation:winblink .45s steps(2) 8}
+  .cand.lose{opacity:.45}
   .cand.clickable{cursor:pointer}
   .cand.bump{animation:bump .5s steps(4)}
-  @keyframes bump{50%{transform:translateX(-6px)}}
-  @keyframes winblink{50%{background:#fff;color:#000}}
+  @keyframes bump{50%{transform:translateX(-10px)}}
+  @keyframes winblink{50%{transform:scale(1.02)}}
+  @keyframes blink{50%{opacity:.25}}
 
-  .qrbox{text-align:center;position:sticky;top:2.2vw}
-  .qrbox .body{display:flex;flex-direction:column;align-items:center}
-  .qrbox h2{font:700 clamp(14px,1.1vw,20px)/1.2 var(--px);margin-bottom:8px}
-  #qr{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#fff;padding:8px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+  .qrbox{position:sticky;top:2.2vw;text-align:center}
+  .qrbox .in{display:flex;flex-direction:column;align-items:center}
+  .qrbox h2{font:700 clamp(13px,1vw,19px)/1.3 var(--f2);margin-bottom:10px;color:var(--ink)}
+  #qr{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#fff;padding:8px;clip-path:var(--steps-s);box-shadow:inset 0 0 0 3px var(--ink)}
   #qr img,#qr canvas,#qr svg{width:100%;height:auto;image-rendering:pixelated}
-  .qrbox .sub{font-size:14px;margin-top:8px}
-  .qrbox .total{margin-top:8px;font:400 22px var(--lcd);background:#000;color:var(--lime);padding:2px 10px;min-width:70%}
+  .qrbox .sub{font-size:14px;margin-top:10px;color:var(--ink)}
+  .qrbox .total{margin-top:10px;font:400 13px var(--f3);background:var(--ink);color:var(--yellow);padding:8px 10px;clip-path:var(--steps-s)}
   .qrbox .total:empty{display:none}
 
-  .gear{position:fixed;top:12px;right:12px;z-index:20;opacity:.6;padding:6px 10px;font-size:18px}
+  .gear{position:fixed;top:12px;right:12px;z-index:20;opacity:.55;padding:8px 11px;font-size:18px}
   .gear:hover{opacity:1}
-  .drawer{position:fixed;top:10px;right:10px;bottom:10px;width:min(440px,94vw);z-index:30;display:flex;flex-direction:column}
-  .drawer>.body{overflow:auto;flex:1}
-  .drawer section{border:2px groove #fff;padding:12px;margin-bottom:12px}
+  .drawer{position:fixed;top:12px;right:12px;bottom:12px;width:min(450px,94vw);z-index:30}
+  .drawer .px>.in{overflow:auto}
+  .drawer h3{font:700 20px var(--f2);color:var(--yellow)}
+  .drawer section{padding:14px 0;border-top:3px dashed var(--ink2)}
   .drawer .row button{flex:1}
-  .switch{display:flex;align-items:center;gap:10px;font-size:16px;margin:0;font-weight:500}
-  .switch input{width:18px}
+  .switch{display:flex;align-items:center;gap:10px;font:500 16px var(--f);color:#fff;margin:0}
 
-  /* ---------- Countdown (ACHTUNG.EXE) ---------- */
-  #cd{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;background:rgba(0,0,0,.25)}
-  #cd .win{width:min(860px,80vw)}
-  #cd .tb .ttl{font-size:clamp(11px,1vw,16px)}
-  #cd .body{display:grid;grid-template-columns:auto 1fr;gap:2.5vw;align-items:center;padding:2.2vw 2.6vw}
-  #cd .icon{width:clamp(60px,7vw,120px);aspect-ratio:1;display:grid;place-items:center;background:var(--yellow);color:#000;font:400 clamp(30px,4vw,70px) var(--px2);
-    clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:18%;animation:blink .5s steps(2) infinite}
-  #cd .lbl{font:400 clamp(14px,1.6vw,26px)/1.4 var(--px2);color:#000}
-  #cd .sub{font:600 clamp(16px,1.6vw,28px) var(--px);margin-top:8px}
-  #cd .numbox{grid-column:1/-1;display:grid;place-items:center;background:var(--navy);padding:1.5vh 0 2.5vh;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 2px 2px 0 #000;overflow:hidden}
-  #cd .num{width:auto;height:auto;display:block;background:none;font:400 32vh/1 var(--px2);color:var(--yellow);text-shadow:.08em .08em 0 var(--mag),.16em .16em 0 var(--cyan);padding-right:.16em}
+  /* ---------- Countdown ---------- */
+  #cd{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;background:rgba(27,20,51,.35)}
+  #cd .card{width:min(820px,76vw);--c:var(--red)}
+  #cd .in{text-align:center;padding:2.4vw 2.6vw}
+  #cd .lbl{font:700 clamp(18px,2.4vw,44px) var(--f2);color:var(--red);animation:blink .5s steps(2) infinite}
+  #cd .sub{font:700 clamp(16px,1.6vw,30px) var(--f);color:var(--ink);margin-top:6px}
+  #cd .num{width:auto;height:auto;display:block;background:none;font:400 30vh/1.05 var(--f3);color:var(--red);margin:2vh 0 2vh;
+    text-shadow:.06em .06em 0 var(--ink),.12em .12em 0 var(--yellow);padding-right:.12em}
   #cd .num.pop{animation:pxpop .8s steps(5) both}
-  #cd .num.zero{animation:pxzero .9s steps(6) both;color:var(--lime)}
-  #cd .seg{grid-column:1/-1;height:30px}
-  #cd .seg>i{transition:width .25s steps(2)}
+  #cd .num.zero{animation:pxzero .9s steps(6) both;color:var(--green)}
+  #cd .pbar{height:26px;--c:var(--red)}
+  #cd .pbar>i{transition:width .25s steps(2)}
+  #cd .spark{position:absolute;width:3vw;height:3vw;background:var(--yellow);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:twinkle .6s steps(2) infinite}
   @keyframes pxpop{0%{transform:scale(2.2);opacity:0}30%{transform:scale(.85);opacity:1}55%{transform:scale(1.08)}100%{transform:scale(1)}}
   @keyframes pxzero{0%{transform:scale(.2) rotate(0)}60%{transform:scale(1.3) rotate(360deg)}100%{transform:scale(1) rotate(360deg)}}
-  @keyframes blink{50%{opacity:.25}}
-  /* Bildschirm-Invertierung bei 3-2-1 */
-  #cdFlash{position:fixed;inset:0;z-index:45;pointer-events:none;background:#fff;mix-blend-mode:difference;opacity:0}
-  #cdFlash.go{animation:invert .35s steps(1)}
-  @keyframes invert{0%{opacity:1}100%{opacity:0}}
+  #cdFlash{position:fixed;inset:0;z-index:45;pointer-events:none;background:#fff;opacity:0}
+  #cdFlash.go{animation:flash .4s steps(2)}
+  @keyframes flash{0%{opacity:.85}100%{opacity:0}}
 
-  /* ---------- Gewinner-Show: Fenster-Kaskade ---------- */
-  #reveal{position:fixed;inset:0;z-index:41;pointer-events:none;overflow:hidden;background:rgba(0,0,0,.25)}
-  #reveal .win{position:absolute;width:min(620px,62vw)}
-  #reveal .casc .body{height:clamp(120px,22vh,240px);display:grid;place-items:center;font:400 clamp(16px,2vw,34px) var(--px2);color:var(--navy)}
-  #reveal .final{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,70vw);animation:rvpop .6s steps(5) both}
-  #reveal .final .body{display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:center;padding:2vw}
-  #reveal .final .lbl{grid-column:1/-1;text-align:center;font:400 clamp(26px,4.4vw,76px)/1.1 var(--px2);color:var(--navy);text-shadow:.07em .07em 0 var(--yellow);animation:blink .4s steps(2) 8}
-  #reveal .final .cover{width:clamp(130px,16vw,280px);height:clamp(130px,16vw,280px);border:3px solid #000}
-  #reveal .final .t{font:700 clamp(24px,2.8vw,52px)/1.1 var(--px)}
-  #reveal .final .a{font-size:clamp(16px,1.6vw,28px);margin-top:8px}
-  #reveal .final .ok{margin-top:18px;font-size:clamp(16px,1.4vw,24px);padding:10px 34px}
-  @keyframes rvpop{0%{transform:translate(-50%,-50%) scale(.2)}100%{transform:translate(-50%,-50%) scale(1)}}
+  /* ---------- Gewinner-Show ---------- */
+  #reveal{position:fixed;inset:0;z-index:41;pointer-events:none;overflow:hidden;display:grid;place-items:center;background:rgba(27,20,51,.45)}
+  #reveal .wrap{display:grid;justify-items:center;gap:2.4vh;animation:rvpop .6s steps(5) both}
+  #reveal .pill>span>b{font-size:clamp(28px,4vw,72px);padding:16px 40px;animation:blink .4s steps(2) 8}
+  #reveal .card{width:min(820px,70vw)}
+  #reveal .in{display:flex;gap:2.4vw;align-items:center;padding:2vw}
+  #reveal .cvwrap{padding:5px;background:var(--c);clip-path:var(--steps);flex:none}
+  #reveal .cover{width:clamp(150px,17vw,300px);height:clamp(150px,17vw,300px);clip-path:var(--steps)}
+  #reveal .txt{flex:1;min-width:0}
+  #reveal .eb{font:700 clamp(12px,1vw,18px) var(--f2);color:var(--c);filter:brightness(1.3)}
+  #reveal .t{font:700 clamp(26px,3vw,56px)/1.1 var(--f);margin-top:10px}
+  #reveal .a{font-size:clamp(16px,1.6vw,30px);color:var(--muted);margin-top:8px}
+  #reveal .pbar{margin-top:18px}
+  @keyframes rvpop{0%{transform:scale(.2)}100%{transform:scale(1)}}
   .confetti{position:fixed;top:-30px;z-index:42;pointer-events:none;width:14px;height:14px;animation-name:pxfall;animation-fill-mode:forwards}
+  .confetti.star{clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
   @keyframes pxfall{to{transform:translate3d(var(--dx),112vh,0)}}
 
-  /* ---------- Handy (Abstimmung) ---------- */
-  body.vmode{height:100dvh;overflow:hidden;overscroll-behavior:none;background:var(--teal)}
-  .voter{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
-    padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
-  .voter>.win{flex:1;min-height:0;display:flex;flex-direction:column}
-  .voter>.win>.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px}
-  .voter .tb .ttl{font-size:10px}
-  .voter h1{font:700 clamp(19px,5.6vw,26px)/1.1 var(--px);color:var(--navy);margin:0 0 2px}
+  /* ---------- Handy ---------- */
+  body.vmode{height:100dvh;overflow:hidden;overscroll-behavior:none}
+  .voter{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;z-index:2;
+    padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+  .voter .vhead{text-align:center;flex:none;margin-bottom:8px}
+  .voter .pill>span>b{font-size:clamp(15px,4.6vw,22px);padding:9px 16px}
   #vBody{flex:1;min-height:0;display:flex;flex-direction:column}
-  .vnp{display:flex;gap:10px;align-items:center;margin:8px 0;padding:6px 8px;flex:none}
-  .vnp .cover{width:44px;height:44px;border:2px solid #000}
+  .vnp{flex:none;margin:6px 0 10px}
+  .vnp .in{display:flex;gap:10px;align-items:center;padding:8px 10px}
+  .vnp .cover{width:46px;height:46px;clip-path:var(--steps-s)}
   .vnp .t{font-weight:700;font-size:15px}
-  .vnp .a{font-size:13px;color:#333}
-  .vgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;flex:1;min-height:0}
-  .vtile{position:relative;display:flex;flex-direction:column;min-height:0;padding:6px;text-align:left;font-weight:500;overflow:hidden}
-  .vtile .cover{width:100%;flex:1;min-height:40px;border:2px solid #000}
-  .vtile .info{flex:none;padding:6px 2px 0}
+  .vnp .a{font-size:13px;color:var(--muted)}
+  .vnp .eb{font:700 10px var(--f2);color:var(--c);filter:brightness(1.3)}
+  .vgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;flex:1;min-height:0}
+  .vtile{position:relative;min-height:0;padding:0;background:none;box-shadow:none;clip-path:none;text-align:left;font:500 15px var(--f);color:#fff}
+  .vtile:active:not(:disabled){box-shadow:none;transform:translateY(2px)}
+  .vtile .px>.in{display:flex;flex-direction:column;padding:8px}
+  .vtile .cover{width:100%;flex:1;min-height:40px;clip-path:var(--steps-s)}
+  .vtile .info{flex:none;padding:7px 2px 0}
   .vtile .t{font-weight:700;font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .vtile .a{font-size:13px;color:#333;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vtile .vbar{height:12px;margin-top:6px;padding:1px;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
-  .vtile .vbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--navy) 0 8px,transparent 8px 10px);transition:width .6s steps(5)}
-  .vtile .vp{font:400 10px var(--px2);margin-top:6px}
-  .vtile .check{position:absolute;top:10px;right:10px;width:30px;height:30px;display:none;place-items:center;background:var(--yellow);color:#000;font:400 14px var(--px2);border:2px solid #000}
-  .vtile.sel{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 2px 2px 0 var(--lo),0 0 0 1px var(--dk);background:var(--navy);color:#fff}
-  .vtile.sel .a{color:#cfd3ff}
+  .vtile .a{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vtile .vbar{height:10px;margin-top:7px;background:var(--ink2);clip-path:var(--steps-s);position:relative}
+  .vtile .vbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);transition:width .6s steps(5)}
+  .vtile .vp{font:400 10px var(--f3);margin-top:7px;color:#fff}
+  .vtile .check{position:absolute;top:14px;right:14px;width:32px;height:32px;display:none;place-items:center;background:var(--yellow);color:var(--ink);font:400 14px var(--f3);clip-path:var(--steps-s);box-shadow:inset 0 0 0 3px var(--ink)}
+  .vtile.sel .px{padding:7px}
+  .vtile.sel .px>.in{background:var(--ink2)}
   .vtile.sel .check{display:grid}
-  .vtile.win{outline:3px dashed var(--yellow);outline-offset:-4px;background:var(--navy);color:#fff}
-  .vtile.win .a{color:#cfd3ff}
-  .vtile.lose{opacity:.45}
-  .vtile:disabled{color:#000;text-shadow:none}
-  .vtile.sel:disabled,.vtile.win:disabled{color:#fff}
-  .vstatus{margin:10px 0 0;text-align:center;font-size:14px;line-height:1.4;flex:none;padding:6px 8px;background:var(--face);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
-  .vstatus #vCd{font-family:var(--lcd);font-size:20px;background:#000;color:var(--lime);padding:0 6px}
-  .vstatus.hot #vCd{display:inline-block;font:400 26px/1 var(--px2);background:#000;color:var(--red);padding:4px 8px;animation:blink .5s steps(2) infinite}
-  .wait{text-align:center;padding:50px 10px;margin:auto 0}
-  .wait h2{font:400 16px/1.5 var(--px2);color:var(--navy);margin-bottom:10px}
+  .vtile.win .px{padding:7px}
+  .vtile.lose{opacity:.4}
+  .vtile:disabled{opacity:1;color:#fff}
+  .vtile.lose:disabled{opacity:.4}
+  .vstatus{flex:none;margin:10px 0 0;text-align:center;font-size:14px;line-height:1.4;color:var(--ink);padding:10px 12px;background:var(--cream);clip-path:var(--steps);box-shadow:inset 0 0 0 3px var(--ink)}
+  .vstatus #vCd{font:400 13px var(--f3);background:var(--ink);color:var(--yellow);padding:4px 7px;display:inline-block}
+  .vstatus.hot #vCd{font-size:24px;color:var(--red);background:var(--ink);padding:6px 10px;animation:blink .5s steps(2) infinite}
+  .wait{text-align:center;padding:50px 10px;margin:auto 0;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+  .wait h2{font:400 15px/1.6 var(--f3);margin-bottom:10px}
 
   @media (max-width:1000px){
     .host{grid-template-columns:1fr}
@@ -238,10 +244,10 @@
   }
   @media print{
     body{background:#fff}
-    .gear,.drawer,.host>main,.toast,#bgv,#bgvShade,#scan,#synth,#cd,#reveal,#cdFlash,.confetti{display:none!important}
+    .gear,.drawer,.host>main,.toast,#bgv,#bgvShade,#scan,#sky,#cd,#reveal,#cdFlash,.confetti{display:none!important}
     .host{display:block;padding:0}
-    .qrbox{position:static;box-shadow:none;max-width:14cm;margin:2cm auto}
-    .qrbox h2{font-size:26px}
+    .qrbox{position:static;max-width:14cm;margin:2cm auto;filter:none}
+    .qrbox h2{font-size:24px}
   }
 </style>
 </head>
@@ -249,108 +255,95 @@
 
 <!-- ================= SETUP ================= -->
 <div id="setup" class="setup hidden">
-  <div class="win">
-    <div class="tb"><span class="sys"></span><span class="ttl">SETUP.EXE – Musik-Voting</span><span class="mx"></span><span class="mx up"></span></div>
-    <div class="body">
-      <div class="eyebrow">Weihnachtsfeier · Musik-Voting</div>
-      <h1>Was läuft als Nächstes?</h1>
-      <p class="muted" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 21:00</p>
-
-      <div class="step" id="st1">
-        <h3><span class="num">1</span> Stimmen-Speicher (Firebase)</h3>
-        <p>Hier landen die Stimmen der Gäste. Die URL deiner Firebase Realtime Database, z.&nbsp;B. <code>https://meine-feier-default-rtdb.europe-west1.firebasedatabase.app</code></p>
-        <div class="row">
-          <input id="fbUrl" placeholder="https://…firebasedatabase.app" style="flex:1;min-width:240px">
-          <button id="fbTest" class="small">Verbindung testen</button>
-        </div>
-        <p id="fbMsg" class="muted" style="margin-bottom:0"></p>
-      </div>
-
-      <div class="step" id="st2">
-        <h3><span class="num">2</span> Spotify-App</h3>
-        <p>Trage im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> bei deiner App genau diese Redirect URI ein:</p>
-        <div class="row"><code id="redirUri" style="flex:1"></code><button id="copyRedir" class="small ghost">Kopieren</button></div>
-        <p style="margin-top:14px">Und hier die <b>Client ID</b> der App einfügen:</p>
-        <input id="clientId" placeholder="Client ID (32 Zeichen)">
-      </div>
-
-      <div class="step" id="st3">
-        <h3><span class="num">3</span> Bei Spotify anmelden</h3>
-        <p id="loginMsg" class="muted">Du brauchst Spotify Premium. Nur du meldest dich an, die Gäste nicht.</p>
-        <div class="row"><button id="loginBtn">Mit Spotify anmelden</button><button id="logoutBtn" class="ghost small hidden">Abmelden</button></div>
-      </div>
-
-      <div class="step" id="st4">
-        <h3><span class="num">4</span> Playlist mit der Song-Auswahl</h3>
-        <p class="muted">Aus dieser Playlist werden pro Runde vier Songs gezogen. Wegen Spotifys API-Regeln muss es eine <b>eigene</b> Playlist (oder eine gemeinsame, bei der du mitarbeitest) sein.</p>
-        <div class="row">
-          <button id="loadPl" class="small ghost">Playlists laden</button>
-          <input id="plSearch" class="hidden" type="search" placeholder="Playlist suchen …" autocomplete="off" style="flex:1;min-width:200px">
-        </div>
-        <p id="plInfo" class="muted" style="font-size:14px;margin:10px 0 0"></p>
-        <div id="plList" class="pl-list"></div>
-        <label style="margin-top:16px">Playlist nicht in der Liste? Link einfügen:</label>
-        <div class="row">
-          <input id="plLink" placeholder="https://open.spotify.com/playlist/…" style="flex:1;min-width:220px">
-          <button id="plLinkBtn" class="small ghost">Übernehmen</button>
-        </div>
-        <p id="plMsg" style="margin:10px 0 0;font-size:15px"></p>
-      </div>
-
-      <div class="step">
-        <h3><span class="num">5</span> Los geht's</h3>
-        <p class="muted">Starte die Musik in Spotify (App oder Web-Player) auf dem Gerät am Lautsprecher. Dann hier starten und den Bildschirm auf den Beamer legen.</p>
-        <button id="startBtn" disabled>Party starten</button>
-      </div>
-    </div>
+  <div class="head">
+    <div class="pill"><span><b>♫ Musik-Voting</b></span></div>
+    <h1>Was läuft als Nächstes?</h1>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 21:30</p>
   </div>
+
+  <div class="step card" id="st1" style="--c:var(--purple)"><div class="px"><div class="in">
+    <h3><span class="num">1</span> Stimmen-Speicher (Firebase)</h3>
+    <p>Hier landen die Stimmen der Gäste. Die URL deiner Firebase Realtime Database, z.&nbsp;B. <code>https://meine-feier-default-rtdb.europe-west1.firebasedatabase.app</code></p>
+    <div class="row">
+      <input id="fbUrl" placeholder="https://…firebasedatabase.app" style="flex:1;min-width:240px">
+      <button id="fbTest" class="small">Verbindung testen</button>
+    </div>
+    <p id="fbMsg" class="muted" style="margin-bottom:0"></p>
+  </div></div></div>
+
+  <div class="step card" id="st2" style="--c:var(--green)"><div class="px"><div class="in">
+    <h3><span class="num">2</span> Spotify-App</h3>
+    <p>Trage im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> bei deiner App genau diese Redirect URI ein:</p>
+    <div class="row"><code id="redirUri" style="flex:1"></code><button id="copyRedir" class="small ghost">Kopieren</button></div>
+    <p style="margin-top:14px">Und hier die <b>Client ID</b> der App einfügen:</p>
+    <input id="clientId" placeholder="Client ID (32 Zeichen)">
+  </div></div></div>
+
+  <div class="step card" id="st3" style="--c:var(--yellow)"><div class="px"><div class="in">
+    <h3><span class="num">3</span> Bei Spotify anmelden</h3>
+    <p id="loginMsg" class="muted">Du brauchst Spotify Premium. Nur du meldest dich an, die Gäste nicht.</p>
+    <div class="row"><button id="loginBtn">Mit Spotify anmelden</button><button id="logoutBtn" class="ghost small hidden">Abmelden</button></div>
+  </div></div></div>
+
+  <div class="step card" id="st4" style="--c:var(--cyan)"><div class="px"><div class="in">
+    <h3><span class="num">4</span> Playlist mit der Song-Auswahl</h3>
+    <p class="muted">Aus dieser Playlist werden pro Runde vier Songs gezogen. Wegen Spotifys API-Regeln muss es eine <b>eigene</b> Playlist (oder eine gemeinsame, bei der du mitarbeitest) sein.</p>
+    <div class="row">
+      <button id="loadPl" class="small ghost">Playlists laden</button>
+      <input id="plSearch" class="hidden" type="search" placeholder="Playlist suchen …" autocomplete="off" style="flex:1;min-width:200px">
+    </div>
+    <p id="plInfo" class="muted" style="font-size:14px;margin:10px 0 0"></p>
+    <div id="plList" class="pl-list"></div>
+    <label style="margin-top:16px">Playlist nicht in der Liste? Link einfügen:</label>
+    <div class="row">
+      <input id="plLink" placeholder="https://open.spotify.com/playlist/…" style="flex:1;min-width:220px">
+      <button id="plLinkBtn" class="small ghost">Übernehmen</button>
+    </div>
+    <p id="plMsg" style="margin:10px 0 0;font-size:15px"></p>
+  </div></div></div>
+
+  <div class="step card" style="--c:var(--red)"><div class="px"><div class="in">
+    <h3><span class="num">5</span> Los geht's</h3>
+    <p class="muted">Starte die Musik in Spotify (App oder Web-Player) auf dem Gerät am Lautsprecher. Dann hier starten und den Bildschirm auf den Beamer legen.</p>
+    <button id="startBtn" disabled>Party starten</button>
+  </div></div></div>
 </div>
 
 <!-- ================= HOST / BEAMER ================= -->
-<div id="synth" class="hidden"><div class="sun"></div><div class="grid"></div><div class="lbl">Platzhalter – hier läuft dein Video</div></div>
+<div id="sky"><div class="lbl hidden">Vorschau – hier läuft später dein Video</div></div>
 <div id="bgv" class="hidden"><div id="bgvPlayer"></div></div>
 <div id="bgvShade" class="hidden"></div>
 <div id="scan" class="hidden"></div>
 <div id="host" class="host hidden">
   <main>
-    <div class="win">
-      <div class="tb"><span class="sys"></span><span class="ttl">JETZT_LÄUFT.EXE</span><span class="mx"></span><span class="mx up"></span></div>
-      <div class="body np">
-        <div id="npCover" class="cover"></div>
-        <div style="flex:1;min-width:0">
-          <h2 id="npTitle">–</h2>
-          <div id="npArtist" class="artist">Starte die Musik in Spotify</div>
-          <div class="seg"><i id="npBar"></i></div>
-        </div>
+    <div class="pill titlepill"><span><b>♫ Weihnachts-Jukebox</b></span></div>
+    <div class="card npcard" id="npCard"><div class="px"><div class="in">
+      <div class="txt">
+        <div class="eb">▶ JETZT LÄUFT</div>
+        <h2 class="marq" id="npTitleWrap"><span id="npTitle">–</span></h2>
+        <div id="npArtist" class="artist">Starte die Musik in Spotify</div>
+        <div class="pbar knob"><i id="npBar"></i></div>
+        <div class="times"><span id="npT1">0:00</span><span id="npT2">0:00</span></div>
       </div>
+      <div class="cvwrap"><div id="npCover" class="cover"></div></div>
+    </div></div></div>
+    <div class="status">
+      <h2 id="hStatus">Gleich geht's los</h2>
+      <span id="hTimer" class="timer hidden"></span>
     </div>
-    <div class="win">
-      <div class="tb"><span class="sys"></span><span class="ttl">ABSTIMMUNG.EXE</span><span class="mx"></span><span class="mx up"></span></div>
-      <div class="body">
-        <div class="status">
-          <h2 id="hStatus">Gleich geht's los</h2>
-          <span id="hTimer" class="pill lcd hidden"></span>
-        </div>
-        <div id="hCands" class="cands inset"></div>
-      </div>
-    </div>
+    <div id="hCands" class="cands"></div>
   </main>
   <div></div>
-  <aside class="qrbox win">
-    <div class="tb"><span class="sys"></span><span class="ttl">QR.EXE</span></div>
-    <div class="body">
-      <h2>Stimm ab, was als Nächstes läuft!</h2>
-      <div id="qr"></div>
-      <div class="sub">Handy-Kamera auf den Code halten</div>
-      <div id="hTotal" class="total"></div>
-    </div>
-  </aside>
+  <aside class="qrbox card cream" style="--c:var(--pink)"><div class="px"><div class="in">
+    <h2>Scan &amp; stimm ab!</h2>
+    <div id="qr"></div>
+    <div class="sub">Handy-Kamera auf den Code halten</div>
+    <div id="hTotal" class="total"></div>
+  </div></div></aside>
 </div>
 <button id="gear" class="gear small hidden" title="Einstellungen">⚙</button>
-<div id="drawer" class="drawer win hidden">
-  <div class="tb"><span class="sys"></span><span class="ttl">SYSTEMSTEUERUNG</span><span class="mx" id="closeDrawerX" style="cursor:pointer"></span></div>
-  <div class="body">
-  <div class="row" style="justify-content:flex-end;margin-bottom:12px"><button id="closeDrawer" class="small">Schließen</button></div>
+<div id="drawer" class="drawer card hidden" style="--c:var(--purple)"><div class="px"><div class="in">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Steuerung</h3><button id="closeDrawer" class="small">Schließen</button><span id="closeDrawerX" class="hidden"></span></div>
   <section>
     <label>Runde</label>
     <div class="row">
@@ -375,7 +368,7 @@
   <section>
     <label for="optVideos">Hintergrund-Videos (YouTube-Links, einer pro Zeile)</label>
     <textarea id="optVideos" rows="4" placeholder="https://www.youtube.com/watch?v=…" style="resize:vertical"></textarea>
-    <p class="muted" style="font-size:14px;margin:6px 0 10px">Laufen stumm im Loop hintereinander. Leer lassen = kein Video. Manche Videos erlauben das Einbetten nicht – die werden automatisch übersprungen.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 10px">Laufen stumm im Loop hintereinander. Leer lassen = Pastell-Himmel. Manche Videos erlauben das Einbetten nicht – die werden automatisch übersprungen.</p>
     <div class="row"><button id="saveVideos" class="small">Videos übernehmen</button><span id="vidMsg" class="muted" style="font-size:14px"></span></div>
     <label for="optShade" style="margin-top:14px">Video abdunkeln</label>
     <input id="optShade" type="range" min="0" max="85" step="5">
@@ -405,33 +398,24 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 21:00</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 21:30</p>
   </section>
-  </div>
-</div>
+</div></div></div>
 
 <!-- ================= VOTER ================= -->
 <div id="voter" class="voter hidden">
-  <div class="win">
-    <div class="tb"><span class="sys"></span><span class="ttl">WEIHNACHTSFEIER.EXE</span><span class="mx"></span></div>
-    <div class="body">
-      <h1>Was läuft als Nächstes?</h1>
-      <div id="vBody"><div class="wait"><h2>Einen Moment …</h2>Verbinde mit der Abstimmung.</div></div>
-    </div>
-  </div>
+  <div class="vhead"><div class="pill"><span><b>♫ Was läuft als Nächstes?</b></span></div></div>
+  <div id="vBody"><div class="wait"><h2>Einen Moment …</h2>Verbinde mit der Abstimmung.</div></div>
 </div>
 
 <div id="cdFlash"></div>
 <div id="cd" class="hidden">
-  <div class="win">
-    <div class="tb"><span class="sys"></span><span class="ttl">ACHTUNG.EXE – Systemmeldung</span></div>
-    <div class="body">
-      <div class="icon">!</div>
-      <div><div class="lbl">Letzte Chance!</div><div class="sub">Jetzt noch schnell abstimmen!</div></div>
-      <div class="numbox"><div id="cdNum" class="num">10</div></div>
-      <div class="seg"><i id="cdBar"></i></div>
-    </div>
-  </div>
+  <div class="card cream"><div class="px"><div class="in">
+    <div class="lbl">★ Letzte Chance! ★</div>
+    <div class="sub">Jetzt noch schnell abstimmen!</div>
+    <div id="cdNum" class="num">10</div>
+    <div class="pbar"><i id="cdBar"></i></div>
+  </div></div></div>
 </div>
 <div id="reveal" class="hidden"></div>
 <div id="toast" class="toast hidden"></div>
@@ -476,6 +460,69 @@ let toastT;
 function toast(msg, info){ const t = $('toast'); t.textContent = msg; t.className = 'toast' + (info ? ' info' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), info ? 3500 : 7000); }
 const coverStyle = url => url ? `background-image:url('${esc(url)}')` : '';
 
+/* Rahmenfarbe passend zum Album-Cover ("Album-Farben") */
+const PALETTE = ['#ff3b5c','#ffd23f','#3dff8f','#4de3ff','#ff7ad9','#9b7bff'];
+const colorCache = new Map();
+function albumColor(url){
+  if (!url) return Promise.resolve(null);
+  if (colorCache.has(url)) return colorCache.get(url);
+  const pr = new Promise(res => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try{
+        const N = 24, c = document.createElement('canvas'); c.width = c.height = N;
+        const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(img, 0, 0, N, N);
+        const d = g.getImageData(0, 0, N, N).data;
+        const buckets = new Map();
+        for (let k = 0; k < d.length; k += 4){
+          const r = d[k], gg = d[k+1], b = d[k+2];
+          const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx ? (mx - mn) / mx : 0, val = mx / 255;
+          if (sat < .28 || val < .25) continue;                       // graue/dunkle Pixel ignorieren
+          const key = (r >> 5) + ',' + (gg >> 5) + ',' + (b >> 5);
+          const e = buckets.get(key) || { n:0, r:0, g:0, b:0, w:0 };
+          const w = sat * val; e.n++; e.r += r; e.g += gg; e.b += b; e.w += w; buckets.set(key, e);
+        }
+        let best = null; buckets.forEach(e => { if (!best || e.w > best.w) best = e; });
+        if (!best) return res(null);
+        let r = best.r / best.n, gg = best.g / best.n, b = best.b / best.n;
+        // kräftiger und heller machen, damit es wie Neon leuchtet
+        const mx = Math.max(r, gg, b), f = 255 / Math.max(mx, 1);
+        r = Math.min(255, r * f); gg = Math.min(255, gg * f); b = Math.min(255, b * f);
+        const mn = Math.min(r, gg, b); r = r - (mn * .35); gg = gg - (mn * .35); b = b - (mn * .35);
+        res('#' + [r, gg, b].map(v => Math.round(Math.max(0, v)).toString(16).padStart(2, '0')).join(''));
+      }catch(e){ res(null); }   // Bild erlaubt kein Auslesen → Standardfarbe
+    };
+    img.onerror = () => res(null);
+    img.src = url;
+  });
+  colorCache.set(url, pr);
+  return pr;
+}
+function tint(el, url, fallback){
+  if (!el) return;
+  el.style.setProperty('--c', fallback);
+  albumColor(url).then(col => { if (col) el.style.setProperty('--c', col); });
+}
+function makeSky(){
+  const sky = $('sky'); if (!sky || sky.dataset.done) return; sky.dataset.done = 1;
+  for (let k = 0; k < 46; k++){
+    const i = document.createElement('i');
+    const sz = [6, 10, 14, 20][k % 4];
+    i.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--s:${sz}px;--d:${(1.2 + Math.random() * 2.4).toFixed(2)}s;animation-delay:${(Math.random() * 2).toFixed(2)}s`;
+    sky.appendChild(i);
+  }
+}
+/* Lauftext, wenn ein Titel nicht in die Zeile passt */
+function marquee(wrap){
+  if (!wrap) return;
+  const sp = wrap.firstElementChild; wrap.classList.remove('run');
+  requestAnimationFrame(() => {
+    const over = sp.scrollWidth - wrap.clientWidth;
+    if (over > 4){ wrap.style.setProperty('--mx', (-over - 8) + 'px'); wrap.style.setProperty('--md', Math.max(8, over / 25) + 's'); wrap.classList.add('run'); }
+  });
+}
+
 function normDb(u){
   u = String(u || '').trim().replace(/\/+$/, '');
   if (!u) return '';
@@ -508,6 +555,13 @@ function startVoter(){
   FB.room = String(params.get('r')).replace(/[^a-z0-9]/gi, '').slice(0, 32);
   if (!FB.base || !FB.room){ $('vBody').innerHTML = '<div class="wait"><h2>Ungültiger Link</h2>Bitte den QR-Code erneut scannen.</div>'; return; }
 
+  if (DEMO){
+    // Läuft die Beamer-Vorschau nicht gleichzeitig (z. B. Safari oder einzeln geöffnet), simuliert das Handy selbst
+    setTimeout(() => {
+      const alive = Date.now() - (+localStorage.getItem('svd_beat') || 0) < 4000;
+      if (!alive) phoneSim();
+    }, 1500);
+  }
   let device = LS.get('device');
   if (!device){ device = randId(14); LS.set('device', device); }
   let round = null, base = null, lastV = null, myVote = null, sending = false, lastRender = '';
@@ -568,7 +622,7 @@ function startVoter(){
     const np = round.now;
     let html = '';
     if (np && np.name){
-      html += `<div class="vnp inset"><div class="cover" style="${coverStyle(np.sm || np.img)}"></div><div style="min-width:0"><div class="a">Jetzt läuft</div><div class="t">${esc(np.name)}</div><div class="a">${esc(np.artist)}</div></div></div>`;
+      html += `<div class="vnp card" data-img="${esc(np.img || '')}"><div class="px"><div class="in"><div class="cover" style="${coverStyle(np.img)}"></div><div style="min-width:0"><div class="eb">▶ JETZT LÄUFT</div><div class="t">${esc(np.name)}</div><div class="a">${esc(np.artist)}</div></div></div></div></div>`;
     }
     html += '<div class="vgrid">';
     round.candidates.forEach((c, i) => {
@@ -577,23 +631,24 @@ function startVoter(){
       if (myVote === i) cls += ' sel';
       if (!open && round.winner === i) cls += ' win';
       if (!open && round.winner !== undefined && round.winner !== null && round.winner !== i) cls += ' lose';
-      html += `<button class="${cls}" data-i="${i}" ${open ? '' : 'disabled'}>
-        <div class="cover" style="${coverStyle(c.sm || c.img)}"></div>
+      html += `<button class="${cls} card" data-i="${i}" data-img="${esc(c.img || '')}" ${open ? '' : 'disabled'}><div class="px"><div class="in">
+        <div class="cover" style="${coverStyle(c.img)}"></div>
         <span class="check">✓</span>
-        <div class="vbar"><i style="width:${showRes ? pct : 0}%"></i></div>
-        <div class="info"><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div>${showRes ? `<div class="vp">${pct}&nbsp;%</div>` : ''}</div>
-      </button>`;
+        <div class="info"><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div>
+        <div class="vbar"><i style="width:${showRes ? pct : 0}%"></i></div>${showRes ? `<div class="vp">${pct}%</div>` : ''}</div>
+      </div></div></button>`;
     });
     html += '</div>';
     if (open){
-      html += `<div class="vstatus">${myVote === null ? '<b>Tippe auf deinen Favoriten.</b>' : '<b>Danke für deine Stimme!</b> Du kannst dich noch umentscheiden.'}<br>Abstimmung endet in <b id="vCd"></b></div>`;
+      html += `<div class="vstatus">${myVote === null ? '<b>Tippe auf deinen Favoriten!</b>' : '<b>Danke für deine Stimme!</b> Du kannst dich noch umentscheiden.'}<br>Abstimmung endet in <b id="vCd"></b></div>`;
     } else {
       const w = round.candidates[round.winner];
       html += `<div class="vstatus">${w ? `<b>${esc(w.name)}</b> hat gewonnen und läuft als Nächstes.` : 'Abstimmung beendet.'}<br>Die nächste Runde startet, sobald der Song läuft.</div>`;
     }
     if (force || html !== lastRender){
       body.innerHTML = html; lastRender = html;
-      body.querySelectorAll('.vtile').forEach(b => b.addEventListener('click', () => vote(+b.dataset.i)));
+      body.querySelectorAll('.vtile').forEach(b => { b.addEventListener('click', () => vote(+b.dataset.i)); tint(b, b.dataset.img, PALETTE[+b.dataset.i % PALETTE.length]); });
+      const vn = body.querySelector('.vnp'); if (vn) tint(vn, vn.dataset.img, PALETTE[5]);
     }
     updVoterCd();
   }
@@ -680,14 +735,16 @@ const DEMO_SONGS = [
   ['Jump','Van Halen'],['Footloose','Kenny Loggins'],['Let\'s Hear It for the Boy','Deniece Williams'],['Maniac','Michael Sembello'],['Physical','Olivia Newton-John']
 ];
 const VGA = ['#000080','#008080','#800080','#808000','#c0c0c0','#ff0000','#00ff00','#ffff00','#0000ff','#ff00ff','#00ffff','#ffffff','#800000','#008000'];
-function demoCover(seed){
-  let x = seed * 9301 + 49297; const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
-  const cols = [VGA[seed % VGA.length], VGA[(seed * 3 + 5) % VGA.length], VGA[(seed * 7 + 2) % VGA.length]];
-  let r = '';
-  for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 4; xx++){ const c = cols[Math.floor(rnd() * 3)]; r += `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${c}"/><rect x="${7 - xx}" y="${yy}" width="1" height="1" fill="${c}"/>`; }
-  return 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${r}</svg>`);
+// Platzhalter-Cover für die Vorschau (echte Cover kommen später von Spotify)
+function demoCover(seed, title){
+  const cols = [['#ff3b5c','#ffd23f'],['#4de3ff','#9b7bff'],['#3dff8f','#1b8a5a'],['#ff7ad9','#4b43c4'],['#ffd23f','#ff6b3d'],['#9b7bff','#ff3b5c'],['#00c2ff','#003b8f'],['#ff9a3d','#7a1fa2']][seed % 8];
+  const ini = String(title || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase().replace(/[<&>"]/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${cols[0]}"/><stop offset="1" stop-color="${cols[1]}"/></linearGradient></defs>` +
+    `<rect width="300" height="300" fill="url(#g)"/><circle cx="${60 + seed * 23 % 180}" cy="${70 + seed * 37 % 160}" r="${70 + seed * 11 % 50}" fill="#fff" opacity=".18"/>` +
+    `<text x="150" y="190" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="120" text-anchor="middle" fill="#fff" opacity=".92">${ini}</text></svg>`;
+  return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
 }
-const DEMO_TRACKS = DEMO_SONGS.map(([n, a], i) => ({ id:'demo' + i, uri:'spotify:track:demo' + i, name:n, artist:a, img:demoCover(i + 1), sm:demoCover(i + 1), dur:75000 }));
+const DEMO_TRACKS = DEMO_SONGS.map(([n, a], i) => ({ id:'demo' + i, uri:'spotify:track:demo' + i, name:n, artist:a, img:demoCover(i + 1, n), sm:demoCover(i + 1, n), dur:75000 }));
 let demoNow = null, demoNext = null, demoSkipT = null;
 function demoAdvance(){
   const nxt = demoNext || DEMO_TRACKS[Math.floor(Math.random() * DEMO_TRACKS.length)];
@@ -747,8 +804,8 @@ async function showSetup(){
   $('clientId').value = LS.get('clientId', '');
   if (location.protocol === 'file:'){
     const w = document.createElement('div');
-    w.className = 'step'; w.style.cssText = 'border-color:#b8433f;background:#3a1c1b';
-    w.innerHTML = '<h3>⚠︎ Lokale Datei geöffnet</h3><p style="margin:0">Du hast die index.html direkt vom Schreibtisch geöffnet. So klappt die Spotify-Anmeldung nicht. Öffne stattdessen deine GitHub-Adresse (<code>https://…github.io/…</code>) – am besten als Lesezeichen speichern.</p>';
+    w.className = 'step card'; w.style.setProperty('--c', '#ff3b5c');
+    w.innerHTML = '<div class="px"><div class="in"><h3>⚠︎ Lokale Datei geöffnet</h3><p style="margin:0">Du hast die index.html direkt vom Schreibtisch geöffnet. So klappt die Spotify-Anmeldung nicht. Öffne stattdessen deine GitHub-Adresse (<code>https://…github.io/…</code>) – am besten als Lesezeichen speichern.</p></div></div>';
     $('st1').before(w);
   }
   else if (!window.isSecureContext) toast('Die Seite muss über https:// laufen (oder http://127.0.0.1), sonst klappt die Spotify-Anmeldung nicht.');
@@ -922,7 +979,8 @@ async function startParty(){
   FB.room = S.room;
 
   // Umstellung auf das Retro-Design: Video weniger abdunkeln, Scanlines an
-  if (!S.d2){ S.d2 = true; if (S.shade == null || S.shade >= .5) S.shade = .2; if (S.scan == null) S.scan = true; saveS(); }
+  if (!S.d2){ S.d2 = true; if (S.shade == null || S.shade >= .5) S.shade = .15; saveS(); }
+  if (!S.d3){ S.d3 = true; S.scan = false; if (S.shade == null || S.shade > .2) S.shade = .15; saveS(); }
 
   if (!DEMO){
     try{ await loadTracks(false); }catch(e){ toast(e.message); }
@@ -945,7 +1003,7 @@ async function startParty(){
   if (DEMO){ setInterval(demoVotes, 1300); toast('Vorschau-Modus: alles simuliert – Spotify und Firebase werden nicht benutzt.', true); }
   // Taktgeber in einem Worker: läuft auch weiter, wenn der Tab im Hintergrund ist (Browser drosseln sonst normale Timer)
   let n = 0;
-  const beat = () => { n++; tick(); if (n % 2 === 0) pollVotes(); if (n % 4 === 0) pollSpotify(); };
+  const beat = () => { n++; if (DEMO){ try{ localStorage.setItem('svd_beat', String(Date.now())); }catch(e){} } tick(); if (n % 2 === 0) pollVotes(); if (n % 4 === 0) pollSpotify(); };
   try{
     const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'], { type:'text/javascript' })));
     w.onmessage = beat;
@@ -964,7 +1022,7 @@ function parseYouTube(text){
   });
   return ids;
 }
-function applyShade(){ document.documentElement.style.setProperty('--shade', String(S.shade ?? 0.2)); $('scan').classList.toggle('hidden', S.scan === false); }
+function applyShade(){ document.documentElement.style.setProperty('--shade', String(S.shade ?? 0.15)); $('scan').classList.toggle('hidden', S.scan === false); }
 let ytPlayer = null, ytApi = null, ytBad = new Set();
 function loadYtApi(){
   if (ytApi) return ytApi;
@@ -986,8 +1044,8 @@ async function startVideos(){
   // YouTube spielt in lokal geöffneten Dateien (file://) nicht – dort zeigt die Vorschau den Platzhalter
   const on = ids.length > 0 && location.protocol !== 'file:';
   $('bgv').classList.toggle('hidden', !on); $('bgvShade').classList.toggle('hidden', !on);
-  $('synth').classList.toggle('hidden', on);
-  $('synth').querySelector('.lbl').classList.toggle('hidden', !DEMO);
+  $('sky').classList.toggle('hidden', on);
+  $('sky').querySelector('.lbl').classList.toggle('hidden', !DEMO);
   document.body.classList.toggle('hasvideo', on);
   if (ytPlayer){ try{ ytPlayer.destroy(); }catch(e){} ytPlayer = null; $('bgv').innerHTML = '<div id="bgvPlayer"></div>'; }
   if (!on) return;
@@ -1040,7 +1098,7 @@ function setupDrawer(link){
     $('optVideos').value = ids.map(id => 'https://www.youtube.com/watch?v=' + id).join('\n');
     startVideos();
   };
-  $('optShade').value = Math.round((S.shade ?? 0.2) * 100);
+  $('optShade').value = Math.round((S.shade ?? 0.15) * 100);
   $('optScan').checked = S.scan !== false;
   $('optScan').onchange = () => { S.scan = $('optScan').checked; saveS(); applyShade(); };
   $('closeDrawerX').onclick = () => $('drawer').classList.add('hidden');
@@ -1265,36 +1323,22 @@ function countdownLoop(){
 }
 function showReveal(c){
   $('cd').classList.add('hidden'); cdLast = null;
-  const r = $('reveal'); r.innerHTML = ''; r.classList.remove('hidden');
-  const tb = t => `<div class="tb"><span class="sys"></span><span class="ttl">${t}</span><span class="mx"></span><span class="mx up"></span></div>`;
-  // die berühmte Windows-Fenster-Kaskade
-  const n = 10;
-  for (let k = 0; k < n; k++){
-    const w = document.createElement('div');
-    w.className = 'win casc';
-    w.style.left = (2 + k * 3.4) + 'vw'; w.style.top = (2 + k * 3.6) + 'vh'; w.style.visibility = 'hidden';
-    w.innerHTML = tb('GEWINNER.EXE') + '<div class="body">GEWONNEN!</div>';
-    r.appendChild(w);
-    setTimeout(() => { w.style.visibility = 'visible'; }, k * 75);
-  }
-  setTimeout(() => {
-    const f = document.createElement('div');
-    f.className = 'win final';
-    f.innerHTML = tb('GEWINNER.EXE – Läuft als Nächstes') +
-      `<div class="body"><div class="lbl">GEWONNEN!</div><div class="cover" style="${coverStyle(c.sm || c.img)}"></div>` +
-      `<div><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div><button class="ok" tabindex="-1">OK</button></div></div>`;
-    r.appendChild(f);
-    const fl = $('cdFlash'); fl.className = ''; void fl.offsetWidth; fl.className = 'go';
-    confetti(150);
-  }, n * 75 + 120);
-  revealUntil = Date.now() + 7500;
-  setTimeout(() => { if (Date.now() >= revealUntil - 50){ r.classList.add('hidden'); r.innerHTML = ''; } }, 7500);
+  const r = $('reveal');
+  r.innerHTML = `<div class="wrap"><div class="pill" style="--c:var(--red)"><span><b>★ GEWONNEN! ★</b></span></div>
+    <div class="card" id="rvCard"><div class="px"><div class="in"><div class="cvwrap"><div class="cover" style="${coverStyle(c.img)}"></div></div>
+    <div class="txt"><div class="eb">▶ LÄUFT ALS NÄCHSTES</div><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div><div class="pbar knob"><i style="width:4%"></i></div></div></div></div></div></div>`;
+  tint($('rvCard'), c.img, PALETTE[1]);
+  r.classList.remove('hidden');
+  const fl = $('cdFlash'); fl.className = ''; void fl.offsetWidth; fl.className = 'go';
+  confetti(160);
+  revealUntil = Date.now() + 7000;
+  setTimeout(() => { if (Date.now() >= revealUntil - 50){ r.classList.add('hidden'); r.innerHTML = ''; } }, 7000);
 }
 function confetti(n){
-  const colors = ['#ffff00','#ff00ff','#00ffff','#00ff00','#ff0000','#ffffff','#0000ff'];
+  const colors = ['#ffd23f','#ff3b5c','#4de3ff','#3dff8f','#ff7ad9','#ffffff','#9b7bff'];
   for (let k = 0; k < n; k++){
     const s = document.createElement('i');
-    s.className = 'confetti';
+    s.className = 'confetti' + (k % 3 === 0 ? ' star' : '');
     const dur = 2.4 + Math.random() * 2.6, size = [8, 12, 16][k % 3];
     s.style.cssText = `left:${Math.random() * 100}vw;background:${colors[k % colors.length]};width:${size}px;height:${size}px;` +
       `animation-duration:${dur}s;animation-delay:${Math.random() * .6}s;animation-timing-function:steps(${14 + (k % 10)});--dx:${Math.round((Math.random() - .5) * 30)}vw`;
@@ -1309,16 +1353,20 @@ function render(light){
   if (!S) return;
   // Now playing
   if (NP && NP.track){
-    $('npTitle').textContent = NP.track.name;
+    if ($('npTitle').textContent !== NP.track.name){
+      $('npTitle').textContent = NP.track.name; marquee($('npTitleWrap'));
+      tint($('npCard'), NP.track.img, PALETTE[0]);
+    }
     $('npArtist').textContent = NP.track.artist + (NP.isPlaying ? '' : ' · pausiert');
-    const npImg = NP.track.sm || NP.track.img;
+    const npImg = NP.track.img;
     $('npCover').style.backgroundImage = npImg ? `url('${npImg}')` : '';
     const prog = NP.progress + (NP.isPlaying ? Date.now() - NP.at : 0);
     $('npBar').style.width = Math.min(100, prog / NP.track.dur * 100) + '%';
+    $('npT1').textContent = fmt(Math.min(prog, NP.track.dur)); $('npT2').textContent = fmt(NP.track.dur);
   } else {
     $('npTitle').textContent = '–';
     $('npArtist').textContent = 'Starte die Musik in Spotify';
-    $('npCover').style.backgroundImage = ''; $('npBar').style.width = '0';
+    $('npCover').style.backgroundImage = ''; $('npBar').style.width = '0'; $('npT1').textContent = $('npT2').textContent = '0:00';
   }
 
   const timer = $('hTimer');
@@ -1345,8 +1393,9 @@ function render(light){
       let cls = 'cand';
       if (S.status !== 'open' && S.winner !== null){ cls += S.winner === i ? ' win' : ' lose'; }
       if (S.status === 'closed') cls += ' clickable';
-      return `<div class="${cls}" data-i="${i}"><div class="rk"></div><div class="cover" style="${coverStyle(c.sm || c.img)}"></div><div class="meta"><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div><div class="seg"><i class="fill"></i></div></div><div class="score"><div class="pct">0%</div><div class="cnt"></div></div></div>`;
+      return `<div class="${cls} card" data-i="${i}" data-img="${esc(c.img || '')}"><div class="px"><div class="in"><div class="rk"></div><div class="cvwrap"><div class="cover" style="${coverStyle(c.img)}"></div></div><div class="meta"><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div><div class="pbar"><i class="fill"></i></div></div><div class="score"><div class="pct">0%</div><div class="cnt"></div></div></div></div></div>`;
     }).join('');
+    box.querySelectorAll('.cand').forEach(el => tint(el, el.dataset.img, PALETTE[+el.dataset.i % PALETTE.length]));
     box.querySelectorAll('.cand').forEach(el => el.onclick = () => {
       if (S.status !== 'closed') return;
       const i = +el.dataset.i; S.winner = i; S.winnerId = S.cands[i].id; lastCandKey = '';
@@ -1367,7 +1416,34 @@ function render(light){
   $('dbg').textContent = `Raum ${S.room} · ${TRACKS.length} Songs · ${S.played.length} gespielt · Status ${S.status || '–'}`;
 }
 
+/* Eigenständige Handy-Vorschau ohne Beamer */
+function phoneSim(){
+  FB.room = 'demophone';
+  let closedAt = 0, w = [1,1,1,1], bot = 0;
+  const step = () => {
+    const live = MEM.get('live'), now = Date.now();
+    if (!live || (live.status === 'closed' && now - closedAt > 6000)){
+      const pool = DEMO_TRACKS.slice().sort(() => Math.random() - .5);
+      const id = now.toString(36), np = pool[4];
+      MEM.set('round', { id, candidates:pool.slice(0, 4).map(t => ({ id:t.id, name:t.name, artist:t.artist, img:t.img })), now:{ name:np.name, artist:np.artist, img:np.img } });
+      MEM.set('live', { id, v:1, status:'open', closesAt:now + 25000, tally:[0,0,0,0], total:0 });
+      w = [0,1,2,3].map(() => .3 + Math.random() * 2);
+      return;
+    }
+    if (live.status !== 'open') return;
+    if (Math.random() < .5){ const sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, i = 0; while (r > w[i]){ r -= w[i]; i++; } MEM.set(`votes/${live.id}/bot${bot++}`, Math.min(i, 3)); }
+    const v = MEM.get('votes/' + live.id) || {}; const tally = [0,0,0,0]; let total = 0;
+    for (const k in v){ const i = +v[k]; if (i >= 0 && i < 4){ tally[i]++; total++; } }
+    if (now >= live.closesAt){
+      const max = Math.max(...tally); const top = tally.map((x, i) => x === max ? i : -1).filter(i => i >= 0);
+      MEM.set('live', { status:'closed', winner:top[Math.floor(Math.random() * top.length)], tally, total }, true); closedAt = now;
+    } else MEM.set('live', { tally, total }, true);
+  };
+  step(); setInterval(step, 1000);
+}
+
 /* ================= Start ================= */
+makeSky();
 if (params.get('r') && params.get('db')) startVoter();
 else startHostApp();
 
