@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="only light">
+<meta name="apple-mobile-web-app-title" content="Jukebox">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -360,6 +362,19 @@
   .vstatus.hot #vCd{color:var(--hot)}
   .wait{color:#fff;text-shadow:3px 3px 0 var(--ink)}
 
+  /* ---------- Handy: wirkt mehr wie eine App ----------
+     html bekommt dieselbe Farbe wie die Seite: Safari färbt damit Status- und Adressleiste ein,
+     und beim Überziehen (Gummiband-Effekt) blitzt kein Weiß mehr auf */
+  html{background-color:#7b3fe4}
+  body.vmode{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  /* Spalten dürfen nie breiter als die halbe Bildschirmbreite werden – auch bei sehr langen Namen */
+  .vgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .vtile,.vtile .px,.vtile .px>.in,.vtile .info{min-width:0}
+  .vtile .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .vtile .t{overflow-wrap:anywhere}
+  body.vmode .vtile{transition:transform .08s steps(2)}
+  body.vmode .vtile:active:not(:disabled){transform:scale(.97)}
+
   /* ---------- Layout-Feinschliff: mehr Abstand zu den Rändern, linke Spalte vertikal mittig, kleinerer QR ---------- */
   .host{grid-template-columns:minmax(440px,33vw) 1fr minmax(170px,11.5vw);padding:2.2vw calc(2.2vw + 30px);align-items:start}
   /* schmalere Karten: Cover und Abstände etwas kompakter, lange Titel zweizeilig statt abgeschnitten */
@@ -415,7 +430,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 22:15 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 23:45 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -523,6 +538,8 @@
     <input id="optLead" type="number" min="8" max="120" step="1">
     <label for="optMin" style="margin-top:12px">Mindestdauer einer Abstimmung (Sekunden)</label>
     <input id="optMin" type="number" min="10" max="300" step="5">
+    <label for="optCool" style="margin-top:12px">Pause für nicht gewählte Songs (Runden)</label>
+    <input id="optCool" type="number" min="0" max="30" step="1">
   </section>
   <section>
     <label for="optVideos">Hintergrund-Videos (YouTube-Links, einer pro Zeile)</label>
@@ -576,7 +593,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 22:15 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 23:45 · Candy</p>
   </section>
 </div></div></div>
 
@@ -1355,6 +1372,7 @@ function setupDrawer(link){
   $('optAuto').onchange = () => { S.auto = $('optAuto').checked; saveS(); render(); };
   $('optLead').value = S.lead; $('optLead').onchange = () => { S.lead = Math.max(8, +$('optLead').value || 25); saveS(); };
   $('optMin').value = S.minVote; $('optMin').onchange = () => { S.minVote = Math.max(10, +$('optMin').value || 45); saveS(); };
+  $('optCool').value = S.cool ?? 7; $('optCool').onchange = () => { const v = Math.round(+$('optCool').value); S.cool = isFinite(v) ? Math.max(0, Math.min(30, v)) : 7; $('optCool').value = S.cool; saveS(); };
   $('optVideos').value = (S.videos || []).map(id => 'https://www.youtube.com/watch?v=' + id).join('\n');
   $('saveVideos').onclick = () => {
     const ids = parseYouTube($('optVideos').value);
@@ -1413,7 +1431,7 @@ function setupDrawer(link){
     try{ await loadTracks(true); $('curPl').textContent = `${pl.name} · ${TRACKS.length} Songs`; toast(`${TRACKS.length} Songs geladen – gilt ab der nächsten Runde.`, true); }
     catch(e){ toast(e.message); }
   };
-  $('btnResetPlayed').onclick = () => { S.played = []; saveS(); toast('Zurückgesetzt – alle Songs können wieder gezogen werden.', true); };
+  $('btnResetPlayed').onclick = () => { S.played = []; S.shown = {}; saveS(); toast('Zurückgesetzt – alle Songs können wieder gezogen werden.', true); };
 }
 
 /* ---------- Spotify polling ---------- */
@@ -1484,13 +1502,21 @@ function renderBgList(){
 
 function pickCandidates(){
   const curId = NP && NP.track && NP.track.id;
-  const lastCands = new Set((S.cands || []).map(c => c.id));
   const played = new Set(S.played);
-  let pool = TRACKS.filter(t => t.id !== curId && !played.has(t.id) && !lastCands.has(t.id));
+  // Pause: Wer vorgeschlagen, aber nicht gewählt wurde, darf frühestens nach X Runden wieder vorkommen
+  const next = (S.roundNo || 0) + 1, cool = S.cool ?? 7, shown = S.shown || {};
+  const resting = t => shown[t.id] !== undefined && next - shown[t.id] <= cool;
+  let pool = TRACKS.filter(t => t.id !== curId && !played.has(t.id) && !resting(t));
   if (pool.length < 4){
-    // Playlist "durch": nur die letzten 15 gespielten Songs ausschließen
+    // zu wenig übrig: die am längsten pausierenden Songs zuerst wieder zulassen
+    const waiting = TRACKS.filter(t => t.id !== curId && !played.has(t.id) && resting(t)).sort((x, y) => shown[x.id] - shown[y.id]);
+    pool = pool.concat(waiting.slice(0, 4 - pool.length));
+  }
+  if (pool.length < 4){
+    // Playlist "durch": nur die letzten 15 gespielten und die gerade pausierenden Songs ausschließen
     const recent = new Set(S.played.slice(-15));
-    pool = TRACKS.filter(t => t.id !== curId && !recent.has(t.id));
+    pool = TRACKS.filter(t => t.id !== curId && !recent.has(t.id) && !resting(t));
+    if (pool.length < 4) pool = TRACKS.filter(t => t.id !== curId && !recent.has(t.id));
     if (pool.length < 4) pool = TRACKS.filter(t => t.id !== curId);
   }
   const a = pool.slice();
@@ -1500,7 +1526,8 @@ function pickCandidates(){
   if (S.banger !== false && BANGERS.size && !four.some(t => BANGERS.has(t.id))){
     const recent = new Set(S.played.slice(-10));
     const cand = a.slice(4).filter(t => BANGERS.has(t.id));
-    const fallback = TRACKS.filter(t => BANGERS.has(t.id) && t.id !== curId && !recent.has(t.id) && !four.includes(t));
+    const fb = TRACKS.filter(t => BANGERS.has(t.id) && t.id !== curId && !recent.has(t.id) && !four.includes(t));
+    const fallback = fb.filter(t => !resting(t)).length ? fb.filter(t => !resting(t)) : fb;   // pausierende Banger nur im Notfall
     const b = cand[Math.floor(Math.random() * cand.length)] || fallback[Math.floor(Math.random() * fallback.length)];
     if (b) four[Math.floor(Math.random() * four.length)] = b;
   }
@@ -1512,6 +1539,9 @@ async function startRound(){
   const old = S.roundId;
   S.roundId = Date.now().toString(36);
   S.cands = pickCandidates();
+  S.roundNo = (S.roundNo || 0) + 1;
+  S.shown = S.shown || {};
+  S.cands.forEach(c => { S.shown[c.id] = S.roundNo; });
   S.status = 'open';
   S.startedAt = Date.now();
   S.closesAt = calcClose();
