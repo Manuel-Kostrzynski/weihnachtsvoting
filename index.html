@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Was läuft als Nächstes?</title>
-<meta name="theme-color" content="#5a4fcf">
+<meta name="theme-color" content="#7b3fe4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -255,6 +255,135 @@
   }
 </style>
 <style>
+  /* =====================================================================
+     Entwurf A „Candy Arcade“: jede Karte eine Bonbonfarbe, schwarze Pixel-Kanten,
+     harte Schatten, Regenbogen-Schriftzüge, lila Karomuster
+     ===================================================================== */
+  :root{
+    --ink:#111111; --muted:rgba(17,17,17,.72);
+    --hot:#ff2e88; --orange:#ff9a00; --gold:#ffd600; --grn:#22c55e; --blu:#00b4ff; --vio:#8b5cf6;
+    --c-pink:#ff5fa8; --c-mint:#5ef2c2; --c-sky:#6fc8ff; --c-lemon:#fff36b; --c-peach:#ffb86b; --c-lilac:#c9a7ff;
+    --outline:drop-shadow(5px 5px 0 rgba(17,17,17,.9));
+  }
+  body{background-color:#7b3fe4;background-image:linear-gradient(45deg,#8f55f0 25%,transparent 25%,transparent 75%,#8f55f0 75%),linear-gradient(45deg,#8f55f0 25%,transparent 25%,transparent 75%,#8f55f0 75%);
+    background-size:56px 56px;background-position:0 0,28px 28px;background-attachment:fixed}
+  #sky i{opacity:.55}
+  #bgvShade{background:rgba(60,20,120,var(--shade,.15))}
+  a{color:var(--hot)}
+  .muted{color:var(--muted)}
+
+  /* Karten: schwarze Kante (Treppen-Ecken) + Bonbon-Füllung */
+  .card{--c:var(--c-pink)}
+  .px{background:var(--ink);padding:4px}
+  .px>.in{background:var(--c);color:var(--ink)}
+  .card.cream .px>.in{background:#fff}
+  /* Regenbogen-Schild */
+  .pill>span{background:var(--ink)}
+  .pill>span>b{background:#fff;color:var(--ink);font:400 clamp(12px,1.3vw,24px)/1.2 var(--f3);padding:12px 20px;text-shadow:none}
+  .rb i{font-style:normal}
+
+  button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),inset -3px -5px 0 3px rgba(17,17,17,.15)}
+  button.primary,#startBtn,#loginBtn,#saveVideos,#btnClose{background:var(--hot);color:#fff}
+  input,select,textarea{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+  label{color:var(--ink)}
+  code{background:var(--ink);color:var(--c-mint)}
+  .pbar{background:var(--ink);box-shadow:none}
+  .pbar>i{background:#fff}
+  .toast{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 4px var(--ink)}
+  .toast.info{box-shadow:inset 0 0 0 4px var(--vio)}
+
+  /* Einrichtung */
+  .setup h1{color:#fff;text-shadow:4px 4px 0 var(--ink)}
+  .setup .intro{color:#fff;text-shadow:2px 2px 0 var(--ink)}
+  .step h3{color:var(--ink)}
+  .num{background:var(--ink);color:#fff}
+  .step.done .num{background:var(--grn);color:var(--ink)}
+  .pl-list{background:var(--ink)}
+  .pl{background:#fff;color:var(--ink)}
+  .pl.sel{background:var(--hot);color:#fff}
+
+  /* Beamer */
+  .npcard{--c:var(--c-lemon)}
+  .npcard .eb{color:var(--hot);filter:none}
+  .npcard .artist,.npcard .times{color:var(--muted)}
+  .npcard .cvwrap,.cand .cvwrap,#reveal .cvwrap{background:var(--ink)}
+  .npcard .pbar>i{background:var(--hot)}
+  .pbar.knob>i::after{background:#fff;box-shadow:0 0 0 3px var(--ink)}
+  .status h2{color:#fff;text-shadow:3px 3px 0 var(--ink)}
+  .timer{background:#fff;color:var(--hot);box-shadow:inset 0 0 0 3px var(--ink)}
+  .cand .rk{color:var(--ink);filter:none}
+  .cand .a,.cand .cnt{color:var(--muted)}
+  .cand .pct{color:var(--ink)}
+  .cand.lead .px{padding:6px}
+  .cand.lead .px>.in{background:var(--c)}
+  .cand.lead .rk::before{color:var(--ink)}
+  .cand.lead{animation:hop .8s steps(2) infinite}
+  @keyframes hop{50%{transform:translateY(-3px)}}
+  .qrbox{--c:var(--gold)!important}
+  .qrbox .px>.in{background:var(--gold)}
+  .qrbox h2,.qrbox .sub{color:var(--ink)}
+  .qrbox .total{background:var(--ink);color:var(--gold)}
+  .drawer .px>.in{background:var(--c-lemon)}
+  .drawer h3{color:var(--ink)}
+  .drawer section{border-top-color:rgba(17,17,17,.25)}
+  .switch{color:var(--ink)}
+
+  /* Countdown & Gewinner */
+  #cd{background:rgba(60,20,120,.35)}
+  #cd .card{--c:var(--c-lemon)}
+  #cd .px>.in{background:var(--c-lemon)}
+  #cd .lbl{color:var(--ink);font:400 clamp(14px,1.8vw,32px) var(--f3)}
+  #cd .sub{color:var(--ink)}
+  #cd .num{color:var(--hot);text-shadow:.06em .06em 0 var(--ink),.12em .12em 0 var(--blu)}
+  #cd .pbar>i{background:var(--hot)}
+  #reveal{background:rgba(60,20,120,.5)}
+  #reveal .eb{color:var(--hot);filter:none}
+  #reveal .a{color:var(--muted)}
+  #reveal .pbar>i{background:#fff}
+  #reveal .pill>span>b{animation:none}
+  #reveal .pill i{animation:blink .4s steps(2) 8}
+
+  /* Handy */
+  .vnp{--c:var(--c-lemon)}
+  .vnp .eb{color:var(--hot);filter:none}
+  .vnp .a,.vtile .a{color:var(--muted)}
+  .vtile{color:var(--ink)}
+  .vtile .vbar{background:var(--ink)}
+  .vtile .vbar i{background:#fff}
+  .vtile .vp{color:var(--ink)}
+  .vtile.sel .px{padding:8px}
+  .vtile.sel .px>.in{background:var(--c)}
+  .vtile .check{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+  .vtile:disabled,.vtile.sel:disabled{color:var(--ink)}
+  .vstatus{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+  .vstatus #vCd{background:var(--ink);color:var(--gold)}
+  .vstatus.hot #vCd{color:var(--hot)}
+  .wait{color:#fff;text-shadow:3px 3px 0 var(--ink)}
+
+  /* ---------- Layout-Feinschliff: mehr Abstand zu den Rändern, linke Spalte vertikal mittig, kleinerer QR ---------- */
+  .host{grid-template-columns:minmax(560px,44vw) 1fr minmax(170px,11.5vw);padding:2.2vw calc(2.2vw + 30px);align-items:start}
+  .host main{align-self:center}
+  .qrbox{top:calc(2.2vw + 30px)}
+  .qrbox h2{font-size:clamp(11px,.8vw,15px)}
+  .qrbox .sub{font-size:12px}
+  .gear{right:calc(12px + 30px)}
+  .fsbtn{right:calc(64px + 30px)}
+  body.noqr .host{grid-template-columns:minmax(560px,44vw) 1fr}
+  body.noqr .qrbox{display:none}
+  #printSheet{display:none}
+  @media print{
+    @page{size:A4 portrait;margin:15mm}
+    body,body.noqr{background:#fff!important}
+    body > *:not(#printSheet){display:none!important}
+    #printSheet{display:flex!important;flex-direction:column;align-items:center;text-align:center;color:#111;font-family:var(--f);gap:8mm;padding-top:10mm}
+    #printSheet .t1{font:400 22pt/1.3 var(--f3)}
+    #printSheet .t2{font:700 20pt var(--f)}
+    #printSheet .q{width:120mm;height:120mm;padding:6mm;border:2.5mm solid #111}
+    #printSheet .q svg,#printSheet .q img{width:100%;height:100%}
+    #printSheet .t3{font:500 14pt var(--f)}
+    #printSheet .u{font:500 10pt var(--f);color:#555;word-break:break-all;max-width:150mm}
+  }
+
   /* ---------- Glitch-Effekte fürs Hintergrundvideo ---------- */
   #glitch{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
   #glitch .bar{position:absolute;left:0;right:0;mix-blend-mode:difference}
@@ -277,12 +406,12 @@
 <!-- ================= SETUP ================= -->
 <div id="setup" class="setup hidden">
   <div class="head">
-    <div class="pill"><span><b>♫ Musik-Voting</b></span></div>
+    <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 21:45</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 21:50 · Candy</p>
   </div>
 
-  <div class="step card" id="st1" style="--c:var(--purple)"><div class="px"><div class="in">
+  <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
     <h3><span class="num">1</span> Stimmen-Speicher (Firebase)</h3>
     <p>Hier landen die Stimmen der Gäste. Die URL deiner Firebase Realtime Database, z.&nbsp;B. <code>https://meine-feier-default-rtdb.europe-west1.firebasedatabase.app</code></p>
     <div class="row">
@@ -292,7 +421,7 @@
     <p id="fbMsg" class="muted" style="margin-bottom:0"></p>
   </div></div></div>
 
-  <div class="step card" id="st2" style="--c:var(--green)"><div class="px"><div class="in">
+  <div class="step card" id="st2" style="--c:var(--c-mint)"><div class="px"><div class="in">
     <h3><span class="num">2</span> Spotify-App</h3>
     <p>Trage im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> bei deiner App genau diese Redirect URI ein:</p>
     <div class="row"><code id="redirUri" style="flex:1"></code><button id="copyRedir" class="small ghost">Kopieren</button></div>
@@ -300,13 +429,13 @@
     <input id="clientId" placeholder="Client ID (32 Zeichen)">
   </div></div></div>
 
-  <div class="step card" id="st3" style="--c:var(--yellow)"><div class="px"><div class="in">
+  <div class="step card" id="st3" style="--c:var(--c-lemon)"><div class="px"><div class="in">
     <h3><span class="num">3</span> Bei Spotify anmelden</h3>
     <p id="loginMsg" class="muted">Du brauchst Spotify Premium. Nur du meldest dich an, die Gäste nicht.</p>
     <div class="row"><button id="loginBtn">Mit Spotify anmelden</button><button id="logoutBtn" class="ghost small hidden">Abmelden</button></div>
   </div></div></div>
 
-  <div class="step card" id="st4" style="--c:var(--cyan)"><div class="px"><div class="in">
+  <div class="step card" id="st4" style="--c:var(--c-sky)"><div class="px"><div class="in">
     <h3><span class="num">4</span> Playlist mit der Song-Auswahl</h3>
     <p class="muted">Aus dieser Playlist werden pro Runde vier Songs gezogen. Wegen Spotifys API-Regeln muss es eine <b>eigene</b> Playlist (oder eine gemeinsame, bei der du mitarbeitest) sein.</p>
     <div class="row">
@@ -323,7 +452,7 @@
     <p id="plMsg" style="margin:10px 0 0;font-size:15px"></p>
   </div></div></div>
 
-  <div class="step card" style="--c:var(--red)"><div class="px"><div class="in">
+  <div class="step card" style="--c:var(--c-pink)"><div class="px"><div class="in">
     <h3><span class="num">5</span> Los geht's</h3>
     <p class="muted">Starte die Musik in Spotify (App oder Web-Player) auf dem Gerät am Lautsprecher. Dann hier starten und den Bildschirm auf den Beamer legen.</p>
     <button id="startBtn" disabled>Party starten</button>
@@ -338,7 +467,7 @@
 <div id="scan" class="hidden"></div>
 <div id="host" class="host hidden">
   <main>
-    <div class="pill titlepill"><span><b>♫ Weihnachts-Jukebox</b></span></div>
+    <div class="pill titlepill"><span><b class="rb">WEIHNACHTS-JUKEBOX</b></span></div>
     <div class="card npcard" id="npCard"><div class="px"><div class="in">
       <div class="txt">
         <div class="eb">▶ JETZT LÄUFT</div>
@@ -356,8 +485,8 @@
     <div id="hCands" class="cands"></div>
   </main>
   <div></div>
-  <aside class="qrbox card cream" style="--c:var(--pink)"><div class="px"><div class="in">
-    <h2>Scan &amp; stimm ab!</h2>
+  <aside class="qrbox card"><div class="px"><div class="in">
+    <h2>SCAN &amp; VOTE!</h2>
     <div id="qr"></div>
     <div class="sub">Handy-Kamera auf den Code halten</div>
     <div id="hTotal" class="total"></div>
@@ -406,6 +535,7 @@
       <button id="copyLink" class="small ghost">Link kopieren</button>
       <button id="printQr" class="small ghost">QR-Code drucken</button>
     </div>
+    <label class="switch" style="margin-top:12px"><input type="checkbox" id="optQr" checked> QR-Code auf dem Beamer anzeigen (Taste Q)</label>
   </section>
   <section>
     <label>Playlist</label>
@@ -423,26 +553,33 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 21:45</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 21:50 · Candy</p>
   </section>
 </div></div></div>
 
 <!-- ================= VOTER ================= -->
 <div id="voter" class="voter hidden">
-  <div class="vhead"><div class="pill"><span><b>♫ Was läuft als Nächstes?</b></span></div></div>
+  <div class="vhead"><div class="pill"><span><b class="rb">WAS LÄUFT ALS NÄCHSTES?</b></span></div></div>
   <div id="vBody"><div class="wait"><h2>Einen Moment …</h2>Verbinde mit der Abstimmung.</div></div>
 </div>
 
 <div id="cdFlash"></div>
 <div id="cd" class="hidden">
   <div class="card cream"><div class="px"><div class="in">
-    <div class="lbl">★ Letzte Chance! ★</div>
+    <div class="lbl rb">LETZTE CHANCE!</div>
     <div class="sub">Jetzt noch schnell abstimmen!</div>
     <div id="cdNum" class="num">10</div>
     <div class="pbar"><i id="cdBar"></i></div>
   </div></div></div>
 </div>
 <div id="reveal" class="hidden"></div>
+<div id="printSheet">
+  <div class="t1 rb">WEIHNACHTS-JUKEBOX</div>
+  <div class="t2">Stimm ab, was als Nächstes läuft!</div>
+  <div class="q" id="printQrBox"></div>
+  <div class="t3">Handy-Kamera auf den Code halten – keine App, keine Anmeldung.</div>
+  <div class="u" id="printUrl"></div>
+</div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -486,7 +623,7 @@ function toast(msg, info){ const t = $('toast'); t.textContent = msg; t.classNam
 const coverStyle = url => url ? `background-image:url('${esc(url)}')` : '';
 
 /* Rahmenfarbe passend zum Album-Cover ("Album-Farben") */
-const PALETTE = ['#ff3b5c','#ffd23f','#3dff8f','#4de3ff','#ff7ad9','#9b7bff'];
+const PALETTE = ['#ff5fa8','#5ef2c2','#6fc8ff','#ffb86b','#c9a7ff','#fff36b'];
 const RAINBOW = ['#ff2e88','#ff9a00','#e0b800','#22c55e','#00b4ff','#8b5cf6'];
 function rainbow(txt){ let k = 0; return [...txt].map(ch => ch === ' ' ? ' ' : `<i style="color:${RAINBOW[k++ % RAINBOW.length]}">${esc(ch)}</i>`).join(''); }
 const colorCache = new Map();
@@ -526,11 +663,8 @@ function albumColor(url){
   colorCache.set(url, pr);
   return pr;
 }
-function tint(el, url, fallback){
-  if (!el) return;
-  el.style.setProperty('--c', fallback);
-  albumColor(url).then(col => { if (col) el.style.setProperty('--c', col); });
-}
+// Entwurf A: feste Bonbonfarben (die Album-Farb-Funktion bleibt für spätere Entwürfe erhalten)
+function tint(el, url, fallback){ if (el) el.style.setProperty('--c', fallback); }
 function makeSky(){
   const sky = $('sky'); if (!sky || sky.dataset.done) return; sky.dataset.done = 1;
   for (let k = 0; k < 46; k++){
@@ -675,7 +809,7 @@ function startVoter(){
     if (force || html !== lastRender){
       body.innerHTML = html; lastRender = html;
       body.querySelectorAll('.vtile').forEach(b => { b.addEventListener('click', () => vote(+b.dataset.i)); tint(b, b.dataset.img, PALETTE[+b.dataset.i % PALETTE.length]); });
-      const vn = body.querySelector('.vnp'); if (vn) tint(vn, vn.dataset.img, PALETTE[5]);
+      const vn = body.querySelector('.vnp'); if (vn) tint(vn, vn.dataset.img, '#fff36b');
     }
     updVoterCd();
   }
@@ -1184,6 +1318,9 @@ function drawQr(link){
   }catch(e){
     box.innerHTML = `<img alt="QR-Code" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${encodeURIComponent(link)}">`;
   }
+  // derselbe Code fürs Druckblatt
+  $('printQrBox').innerHTML = box.innerHTML;
+  $('printUrl').textContent = link;
 }
 
 function setupDrawer(link){
@@ -1221,6 +1358,12 @@ function setupDrawer(link){
   $('btnSkip').onclick = async () => { try{ const r = await SP.api('/me/player/next', { method:'POST' }); if (!r.ok && r.status !== 204) throw new Error('Spotify ' + r.status); setTimeout(pollSpotify, 800); }catch(e){ toast('Überspringen ging nicht: ' + e.message); } };
   $('copyLink').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link kopiert', true));
   $('printQr').onclick = () => { $('drawer').classList.add('hidden'); setTimeout(() => window.print(), 100); };
+  const applyQr = () => { document.body.classList.toggle('noqr', S.qr === false); $('optQr').checked = S.qr !== false; };
+  $('optQr').onchange = () => { S.qr = $('optQr').checked; saveS(); applyQr(); };
+  document.addEventListener('keydown', ev => {
+    if ((ev.key === 'q' || ev.key === 'Q') && !ev.metaKey && !ev.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')){ S.qr = S.qr === false; saveS(); applyQr(); }
+  });
+  applyQr();
   $('btnSetup').onclick = () => { LS.set('running', false); location.href = REDIRECT; };
   const pl = LS.get('playlist', null);
   $('curPl').textContent = pl ? `${pl.name} · ${TRACKS.length} Songs` : '–';
@@ -1432,7 +1575,7 @@ function showReveal(c){
   $('cd').classList.add('hidden'); cdLast = null;
   const r = $('reveal');
   const wi = Math.max(0, (S.cands || []).indexOf(c));
-  r.innerHTML = `<div class="wrap"><div class="pill" style="--c:var(--red)"><span><b>★ GEWONNEN! ★</b></span></div>
+  r.innerHTML = `<div class="wrap"><div class="pill"><span><b>${rainbow('GEWONNEN!')}</b></span></div>
     <div class="card" id="rvCard"><div class="px"><div class="in"><div class="cvwrap"><div class="cover" style="${coverStyle(c.img)}"></div></div>
     <div class="txt"><div class="eb">▶ LÄUFT ALS NÄCHSTES</div><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div><div class="pbar knob"><i style="width:4%"></i></div></div></div></div></div></div>`;
   tint($('rvCard'), c.img, PALETTE[wi % PALETTE.length]);
@@ -1463,7 +1606,7 @@ function render(light){
   if (NP && NP.track){
     if ($('npTitle').textContent !== NP.track.name){
       $('npTitle').textContent = NP.track.name; marquee($('npTitleWrap'));
-      tint($('npCard'), NP.track.img, PALETTE[0]);
+      tint($('npCard'), NP.track.img, '#fff36b');
     }
     $('npArtist').textContent = NP.track.artist + (NP.isPlaying ? '' : ' · pausiert');
     const npImg = NP.track.img;
