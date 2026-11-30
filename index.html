@@ -361,14 +361,21 @@
   .wait{color:#fff;text-shadow:3px 3px 0 var(--ink)}
 
   /* ---------- Layout-Feinschliff: mehr Abstand zu den Rändern, linke Spalte vertikal mittig, kleinerer QR ---------- */
-  .host{grid-template-columns:minmax(560px,44vw) 1fr minmax(170px,11.5vw);padding:2.2vw calc(2.2vw + 30px);align-items:start}
+  .host{grid-template-columns:minmax(440px,33vw) 1fr minmax(170px,11.5vw);padding:2.2vw calc(2.2vw + 30px);align-items:start}
+  /* schmalere Karten: Cover und Abstände etwas kompakter, lange Titel zweizeilig statt abgeschnitten */
+  .cand .in{gap:10px;padding:9px 12px}
+  .cand .cover{width:clamp(52px,4vw,76px);height:clamp(52px,4vw,76px)}
+  .cand .score{min-width:3.6em}
+  .cand .meta .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:clamp(15px,1.15vw,23px)}
+  .npcard .cover{width:clamp(80px,6vw,118px);height:clamp(80px,6vw,118px)}
+  .npcard h2{font-size:clamp(18px,1.6vw,32px)}
   .host main{align-self:center}
   .qrbox{top:calc(2.2vw + 30px)}
   .qrbox h2{font-size:clamp(11px,.8vw,15px)}
   .qrbox .sub{font-size:12px}
   .gear{right:calc(12px + 30px)}
   .fsbtn{right:calc(64px + 30px)}
-  body.noqr .host{grid-template-columns:minmax(560px,44vw) 1fr}
+  body.noqr .host{grid-template-columns:minmax(440px,33vw) 1fr}
   body.noqr .qrbox{display:none}
   #printSheet{display:none}
   @media print{
@@ -408,7 +415,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 21:50 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 22:00 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -553,7 +560,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 21:50 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 22:00 · Candy</p>
   </section>
 </div></div></div>
 
