@@ -430,7 +430,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 30.11. 23:45 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 01.12. 21:35 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -593,7 +593,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 30.11. 23:45 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 01.12. 21:35 · Candy</p>
   </section>
 </div></div></div>
 
@@ -1423,7 +1423,7 @@ function setupDrawer(link){
   $('bgSearch').oninput = renderBgList;
   $('bgImport').onclick = () => {
     const r = importBangers($('bgPaste').value);
-    $('bgMsg').textContent = `${r.hit} Banger übernommen` + (r.miss.length ? ` · ${r.miss.length} nicht gefunden` : '');
+    $('bgMsg').textContent = `${r.hit} Banger übernommen (alte Liste ersetzt)` + (r.miss.length ? ` · ${r.miss.length} nicht gefunden` : '');
     if (r.miss.length) toast('Nicht gefunden: ' + r.miss.slice(0, 5).join(' / ') + (r.miss.length > 5 ? ' …' : ''));
     if (!$('bgEditor').classList.contains('hidden')) renderBgList();
   };
@@ -1481,6 +1481,8 @@ function songList(){ return TRACKS.map((t, i) => `${i + 1}. ${t.name} – ${t.ar
 function importBangers(text){
   const lines = String(text || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
   let hit = 0; const miss = [];
+  // Liste ERSETZT die bisherigen Banger dieser Playlist (vorher wurde nur ergänzt)
+  if (lines.length) TRACKS.forEach(t => BANGERS.delete(t.id));
   for (const line of lines){
     const m = line.match(/^\s*(\d+)[.):\s-]+\s*(.*)$/);
     const rest = (m ? m[2] : line).replace(/^[-*•⚡\s]+/, '');
@@ -1522,14 +1524,24 @@ function pickCandidates(){
   const a = pool.slice();
   for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   const four = a.slice(0, 4);
-  // Regel: mindestens ein Dancebanger unter den vier
-  if (S.banger !== false && BANGERS.size && !four.some(t => BANGERS.has(t.id))){
+  // Regel: IMMER mindestens ein Dancebanger unter den vier
+  const isB = t => BANGERS.has(t.id);
+  if (S.banger !== false && TRACKS.some(isB) && !four.some(isB)){
+    const ok = t => isB(t) && t.id !== curId && !four.includes(t);
     const recent = new Set(S.played.slice(-10));
-    const cand = a.slice(4).filter(t => BANGERS.has(t.id));
-    const fb = TRACKS.filter(t => BANGERS.has(t.id) && t.id !== curId && !recent.has(t.id) && !four.includes(t));
-    const fallback = fb.filter(t => !resting(t)).length ? fb.filter(t => !resting(t)) : fb;   // pausierende Banger nur im Notfall
-    const b = cand[Math.floor(Math.random() * cand.length)] || fallback[Math.floor(Math.random() * fallback.length)];
-    if (b) four[Math.floor(Math.random() * four.length)] = b;
+    // Reihenfolge: aus dem Pool > ungespielt & ohne Pause > nicht kürzlich gespielt > irgendein Banger
+    const tiers = [
+      a.slice(4).filter(ok),
+      TRACKS.filter(t => ok(t) && !played.has(t.id) && !resting(t)),
+      TRACKS.filter(t => ok(t) && !recent.has(t.id) && !resting(t)),
+      TRACKS.filter(t => ok(t) && !recent.has(t.id)),
+      TRACKS.filter(ok)
+    ];
+    const list = tiers.find(x => x.length);
+    if (list){
+      const b = list[Math.floor(Math.random() * list.length)];
+      four[Math.floor(Math.random() * four.length)] = b;
+    }
   }
   return four.map(t => ({ id:t.id, uri:t.uri, name:t.name, artist:t.artist, img:t.img, sm:t.sm || t.img }));
 }
