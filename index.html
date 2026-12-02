@@ -432,7 +432,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 02.12. 23:45 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 00:20 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -595,7 +595,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 02.12. 23:45 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 00:20 · Candy</p>
   </section>
 </div></div></div>
 
@@ -1303,7 +1303,7 @@ function parseYouTube(text){
   return ids;
 }
 function applyShade(){ document.documentElement.style.setProperty('--shade', String(S.shade ?? 0.15)); $('scan').classList.toggle('hidden', S.scan === false); }
-let ytPlayer = null, ytApi = null, ytBad = new Set();
+let ytPlayer = null, ytApi = null, ytBad = new Set(), ytTries = {};
 function loadYtApi(){
   if (ytApi) return ytApi;
   ytApi = new Promise(res => {
@@ -1340,9 +1340,20 @@ async function startVideos(){
       onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) hideCaptions(e.target);
          if (e.data === YT.PlayerState.ENDED && ids.length === 1){ e.target.seekTo(0); e.target.playVideo(); } },
       onError: e => {
-        // Video nicht einbettbar / gelöscht: merken und mit den übrigen neu starten
-        const bad = ids[ (e.target.getPlaylistIndex && e.target.getPlaylistIndex() >= 0) ? e.target.getPlaylistIndex() : 0 ];
-        if (bad && !ytBad.has(bad)){ ytBad.add(bad); toast('Ein Hintergrund-Video lässt sich nicht einbetten und wird übersprungen.', true); setTimeout(startVideos, 500); }
+        // Welches Video wirklich hakt: direkt beim Player nachfragen (nicht raten)
+        let bad = null;
+        try{ bad = e.target.getVideoData && e.target.getVideoData().video_id; }catch(x){}
+        if (!bad || !ids.includes(bad)){ const i = e.target.getPlaylistIndex ? e.target.getPlaylistIndex() : -1; bad = ids[i >= 0 ? i : 0]; }
+        const code = e.data;
+        const why = { 2:'Link/ID ungültig', 5:'Abspielfehler im Browser', 100:'Video gelöscht oder privat',
+                      101:'Einbetten gesperrt oder Altersbeschränkung', 150:'Einbetten gesperrt oder Altersbeschränkung',
+                      153:'Player ohne Referrer (Seite lokal geöffnet?)' }[code] || 'unbekannter Fehler';
+        // Vorübergehende Fehler: bis zu zweimal neu versuchen, bevor das Video übersprungen wird
+        ytTries[bad] = (ytTries[bad] || 0) + 1;
+        if (ytTries[bad] <= 2){ setTimeout(startVideos, 1500 * ytTries[bad]); return; }
+        if (bad && !ytBad.has(bad)){ ytBad.add(bad);
+          toast(`Hintergrund-Video ${bad} übersprungen – ${why} (Code ${code})`, true);
+          setTimeout(startVideos, 500); }
       }
     }
   });
