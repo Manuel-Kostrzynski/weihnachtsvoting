@@ -423,6 +423,25 @@
   .g-zoom{animation:gzoom .35s steps(2) 1}
   @keyframes gzoom{50%{transform:scale(1.06) translateX(-2%)}}
   #bgv.g-jit iframe,#bgv.g-zoom iframe{will-change:transform}
+  /* Kleine Köpfe, die alle 2 Minuten von unten reinschauen */
+  #heads{position:fixed;left:calc(38vw + 6vw);bottom:0;z-index:30;pointer-events:none;display:none;align-items:flex-end}
+  #heads.on{display:flex}
+  #heads .hd{width:19vh;transform:translateY(105%);animation:hdIn .7s steps(6) forwards}
+  #heads .hd svg{display:block;width:100%;height:auto}
+  #heads .hd.wig svg{animation:hdWig 1s steps(1) infinite;transform-origin:50% 100%}
+  #heads .hd.out{animation:hdOut .6s steps(5) forwards}
+  @keyframes hdIn{from{transform:translateY(105%)}to{transform:translateY(0)}}
+  @keyframes hdOut{from{transform:translateY(0)}to{transform:translateY(105%)}}
+  @keyframes hdWig{0%{transform:rotate(0)}25%{transform:rotate(-4deg)}50%{transform:rotate(0) translateY(-1.5%)}75%{transform:rotate(4deg)}}
+  #heads .say{position:relative;align-self:flex-start;margin:4vh 0 0 1.2vw;visibility:hidden}
+  #heads .say.show{visibility:visible}
+  #heads .say .sh{position:absolute;inset:0;transform:translate(.7vh,.7vh);background:#111;clip-path:var(--steps-s)}
+  #heads .say .px{position:relative;background:#111;padding:.5vh;clip-path:var(--steps-s)}
+  #heads .say .in{background:#fff;clip-path:var(--steps-s);padding:2.2vh 2.4vh;font:400 clamp(18px,3vh,40px)/1.3 var(--f3);color:#ff2e88;white-space:nowrap;text-shadow:.25vh .25vh 0 #111}
+  #heads .say .tail{position:absolute;left:-2.2vh;bottom:2.4vh;width:2.6vh;height:2.6vh;background:#111;clip-path:polygon(100% 0,0 100%,100% 70%)}
+  #heads .say .tail i{position:absolute;inset:.5vh 0 .5vh .9vh;background:#fff;clip-path:polygon(100% 0,0 100%,100% 70%)}
+  @media print{#heads{display:none!important}}
+  body.vmode #heads{display:none!important}
   /* Beamer: größere Schrift für die vier Songs */
   .host{grid-template-columns:minmax(520px,38vw) 1fr minmax(170px,11.5vw)}
   .host .cand .in{gap:16px;padding:9px 16px}
@@ -442,7 +461,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 14:35 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 15:40 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -606,7 +625,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 14:35 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 15:40 · Candy</p>
   </section>
 </div></div></div>
 
@@ -626,6 +645,7 @@
   </div></div></div>
 </div>
 <div id="reveal" class="hidden"></div>
+<div id="heads"></div>
 <div id="printSheet">
   <div class="t1 rb">WEIHNACHTS-JUKEBOX</div>
   <div class="t2">Stimm ab, was als Nächstes läuft!</div>
@@ -1183,10 +1203,41 @@ let lastTallyKey = '', lastClosesWritten = 0, busy = false;
 
 function saveS(){ LS.set('state', S); }
 
+
+// ===== Kleine Köpfe: alle 2 Minuten schaut jemand von unten rein und sagt was =====
+const HEADS = {"w1":{"rows":["..................................","..................................","..................................","..................................","..............AAAAAA..............","...........AAAHHHHHHAAA...........","..........AHHHHHHHHHHHHA..........","........AAHHHHHHHHHHHHHHAA........",".......AHHHHHHHHHHHHHHHHHHA.......",".......AHHHHHHHHHHHHHHHHHHA.......","......AHHHHHHHHHHHHHHHHHHHHA......",".....AHHHHHHHHHHHHHHHHHHHHHHA.....",".....AHHHHHHHHHHHHHHHHHHHHHHA.....","....AHHHHHHHHHHHHHHHHHHHHHHHHA....","....AHHHHHHHHHHHHHHHHHHHHHHHHA....","....AHHHHHHHHHHHHHHHHHHHHHHHHA....","....AHHHHHGCCCCGGGGCCCCEHHHHHA....","....AHHHHHGGGGGGGGGGGGGEHHHHHA....","....AHHHHHGGKBGGGGGGKBGEHHHHHA....","....AHHHHHGGBBGGGGGGBBGEHHHHHA....","....AHHGHHGGGGGGGGGGGGGEHHEHHA....","....AHHGHHGGGGGGGEGGGGGEHHEHHA....","....AHHHHHFFGGGGGEEGGGFFHHHHHA....","....AHHJHHGGGGGGGGGGGGGEHHJHHA....","....AHHJHHGGGDGGGGGGGDGEHHJHHA....","....AHJJHGGGGGDDDDDDDGGEEHJJHA....","....AHHJHHGGGGGDDDDDGGGEEHJHHA....","....AHHHHHHGGGGGGGGGGGGEHHHHHA....","....AHHHHHHHGGGGGGGGGGHHHHHHHA....","....AHHHHHHHHGGGGGGGGHHHHHHHHA....","....AHHHHHHHHHGGGGEEHHHHHHHHHA....","....AHHHHHHHHHGGGGEEHHHHHHHHHA....","....AHHHHHHIIIKKKKKKIIIHHHHHHA....","....AHHHHHHIIKKKKKKKKIIHHHHHHA....","....AHHHHHHIIIIIIIIIIIIHHHHHHA....","...AIHHHHHHIIIIIIIIIIIIHHHHHHIA...",".AAIIHHHHHHIIIIIIIIIIIIHHHHHHIIAA.","AIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIA","IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII","IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"],"pal":{"A":"#1b1433","B":"#2a2140","C":"#c9a23a","D":"#d6336c","E":"#dba184","F":"#e88f8f","G":"#f2c4a8","H":"#f4cf5a","I":"#ff5fa8","J":"#ffd600","K":"#ffffff"}},"w2":{"rows":["..................................","...........AAAAAAAAAAAA...........",".........AACCCCCCCCCCCCAA.........",".......AACCCCCCCCCCCCCCCCAA.......","......ACCCCCCCCCCCCCCCCCCCCA......",".....ACCCCCCCCCCCCCCCCCCCCCCA.....","....ACCCCCCCCCCCCCCCCCCCCCCCCA....","...ACCCCCCCCCCCCCCCCCCCCCCCCCCA...","..ACCCCCCCCCCCCCCCCCCCCCCCCCCCCA..","..ACCCCCCCCCCCCCCCCCCCCCCCCCCCCA..",".ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA.",".ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA.",".ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA.",".ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA.",".ACCCCCCCFFFFFFFFFFFFFFDDCCCCCCCA.",".ACCCCCCCFFFFFFFFFFFFFFDDCCCCCCCA.",".ACCCCCCFFFCCCCFFFFCCCCDDFCCCCCCA.",".ACCCCCCFFFFFFFFFFFFFFFDDDCCCCCCA.",".ACCCCCCFFFFIBFFFFFFIBFDDDCCCCCCA.",".ACCCCCCFFFFBBFFFFFFBBFDDDCCCCCCA.","..ACCCCFFFFFFFFFFFFFFFFDDDDCCCCA..","..ACCCCFFFFFFFFFFDFFFFFDDDDCCCCA..","...ACCCCFFFFFFFFFDDFFFFDDDCCCCA...","....ACCHCFFFFFFFFFFFFFFDDDHCCA....",".....ACHCFFFFEFFFFFFFEFDDCHCA.....",".....AHHCFFFFFEEEEEEEFFDDCHHA.....","......AHACFFFFFEEEEEFFFDDAHA......",".......A.AAFFFFFFFFFFFFDA.A.......","...........AFFFFFFFFFFAA..........","............AFFFFFFFFA............",".............AFFFFDDA.............",".........AAAAAFFFFDDAAAAA.........",".......AAHHHHHGGGGGGHHHHHAA.......","......AHHHHHHGGGGGGGGHHHHHHA......","....AAHHHHHHHHHHHHHHHHHHHHHHAA....","...AHHHHHHHHHHHHHHHHHHHHHHHHHHA...",".AAHHHHHHHHHHHHHHHHHHHHHHHHHHHHAA.","AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHA","HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH","HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"],"pal":{"A":"#1b1433","B":"#2a2140","C":"#2b1a12","D":"#6b412a","E":"#7a1f3a","F":"#8d5a3b","G":"#ff2e88","H":"#ffd600","I":"#ffffff"}},"w3":{"rows":["..................................","....AAAAAA..............AAAAAA....","...AEEEEEEA............AEEEEEEA...","..AEEEEEEEEA..........AEEEEEEEEA..","..AEEEEEEEEA.AAAAAAAA.AEEEEEEEEA..","..AEEEEEEEEAAEEEEEEEEAAEEEEEEEEA..","..AEEEEEEEEEEEEEEEEEEEEEEEEEEEEA..","..AEEEEEEEEEEEEEEEEEEEEEEEEEEEEA..","..AEEEEEEEEEEEEEEEEEEEEEEEEEEEEA..","...AEEEEEEEEEEEEEEEEEEEEEEEEEEA...","....AAAAEEEEEEEEEEEEEEEEEEAAAA....","......AEEEEEEEEEEEEEEEEEEEEA......","......AEEEEEEEEEEEEEEEEEEEEA......",".....AEEEEEEEEEEEEEEEEEEEEEEA.....",".....AEEEGGGGGGGGGGGGGGDDEEEA.....",".....AEEEGGGGGGGGGGGGGGDDEEEA.....",".....AEEGGGEEEEGGGGEEEEDDGEEA.....",".....AEEGGAAAAAAGGAAAAAADDEEA.....",".....AEEGGAIBAAAAAAIBAAADDEEA.....","......AEGGAAAAAAGGAAAAAADDEA......","......AGGGAAAAAAGGAAAAAADDDA......","......AGGGGGGGGGGDGGGGGDDDDA......",".......AGGFFGGGGGDDGGGFFDDA.......","........AGGGGGGGGGGGGGGDDDA.......","........AGGGGHGGGGGGGHGDDA........","........AGGGGGHHHHHHHGGDDA........",".........AGGGGGHHHHHGGGDDA........","..........AGGGGGGGGGGGGDA.........","...........AGGGGGGGGGGAA..........","............AGGGGGGGGA............",".............AGGGGDDA.............",".........AAAAAGGGGDDAAAAA.........",".......AACCCCCJJJJJJCCCCCAA.......","......ACCCCCCJJJJJJJJCCCCCCA......","....AACCCCCCCCCCCCCCCCCCCCCCAA....","...ACCCCCCCCCCCCCCCCCCCCCCCCCCA...",".AACCCCCCCCCCCCCCCCCCCCCCCCCCCCAA.","ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA","CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC","CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"],"pal":{"A":"#1b1433","B":"#5ef2c2","C":"#6fc8ff","D":"#b97f5a","E":"#c9a7ff","F":"#d67a6a","G":"#d9a07a","H":"#ff2e88","I":"#ff5fa8","J":"#ffffff"}},"m1":{"rows":["..................................","..................................","..................................","..................................",".................AAAAAA...........","................ACCCCCCA..........","............AAAACCCCCCCCA.........","..........AACCCCCCCCCCCCCA........",".........ACCCCCCCCCCCCCCCA........","........ACCCCCCCCCCCCCCCCA........",".......ACCCCCCCCCCCCCCCCCCA.......","......ACCCCCCCCCCCCCCCCCCCCA......","......ACCCCCCCCCCCCCCCCCCCCA......","......ACCCCCCCCCCCCCCCCCCCCA......","......ACCCCCCCCCCCCCCCCCCCCA......",".......ACCFFFFFFFFFFFFFECCA.......",".......ACCFCCCCFFFFCCCCECCA.......",".......ACCFFFFFFFFFFFFFEEEA.......",".......AFFFFHBFFFFFFHBFEEEA.......",".......AFFFFBBFFFFFFBBFEEEA.......","......AFFFFFFFFFFFFFFFFEEEEA......","......AFFFFFFFFFFEFFFFFEEEEA......",".......AFFFFFFFFFEEFFFFEEEA.......","........ACCCFCCCCCCCCCFCCEA.......","........ACCCCCCCCCCCCCCCCA........","........ACCCCCDDDDDDDCCCCA........",".........ACCCCCCCCCCCCCCEA........","..........ACCCCCCCCCCCCEA.........","...........ACCCCCCCCCCAA..........","............ACCCCCCCCA............",".............AFFFFEEA.............",".........AAAAAFFFFEEAAAAA.........",".......AAGGGGGHHHHHHGGGGGAA.......","......AGGGGGGHHHHHHHHGGGGGGA......","....AAGGGGGGGGGGGGGGGGGGGGGGAA....","...AGGGGGGGGGGGGGGGGGGGGGGGGGGA...",".AAGGGGGGGGGGGGGGGGGGGGGGGGGGGGAA.","AGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGA","GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG","GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"],"pal":{"A":"#1b1433","B":"#2a2140","C":"#7a4a22","D":"#b8334a","E":"#dba184","F":"#f2c4a8","G":"#ffb86b","H":"#ffffff"}},"m2":{"rows":[".........AAAA.....................","........AJJJJA....................","........AJJJJA....................","........AJJJJHAA..................","........AJJJJHHHA.................",".........AHHHHHHHAA...............","........AHHHHHHHHHHAA.............","........AHHHHHHHHHHHHA............","........AHHHHHHHHHHHHHAA..........",".......AHHHHHHHHHHHHHHHHAAA.......",".......AJJJJJJJJJJJJJJJJJJJA......","......AJJJJJJJJJJJJJJJJJJJJJA.....","......AJJJJJJJJJJJJJJJJJJJJJA.....","......AJJJJJJJJJJJJJJJJJJJJJA.....",".......AAFFFFFFFFFFFFFFEEAAA......",".......AGGFFFFFFFFFFFFFEGGA.......",".......AGGFGGGGFFFFGGGGEGGA.......",".......AGGFFFFFFFFFFFFFEGGA.......",".......AGGFFJBFFFFFFJBFEGGA.......",".......AFFFFBBFFFFFFBBFEEEA.......","......AFFFFFFFFFFFFFFFFEEEEA......","......AFFFFFFFFFFEFFFFFEEEEA......",".......AFFFFFFFFFEEFFFFEEEA.......","........AIIIFIIIIIIIIIFIIEA.......","........AIIIIIIIIIIIIIIIIA........","........AIIIIIDDDDDDDIIIIA........",".........AIIIIIIIIIIIIIIEA........","..........AIIIIIIIIIIIIEA.........","...........AIIIIIIIIIIAA..........","............AIIIIIIIIA............",".............AFFFFEEA.............",".........AAAAAFFFFEEAAAAA.........",".......AAHHHHHCCCCCCHHHHHAA.......","......AHHHHHHCCCCCCCCHHHHHHA......","....AAHHHHHHHHHHHHHHHHHHHHHHAA....","...AHHHHHHHHHHHHHHHHHHHHHHHHHHA...",".AAHHHHHHHHHHHHHHHHHHHHHHHHHHHHAA.","AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHA","HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH","HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"],"pal":{"A":"#1b1433","B":"#2a2140","C":"#2f9e4a","D":"#a3524a","E":"#b97f5a","F":"#d9a07a","G":"#d9d9d9","H":"#e3262d","I":"#f2f2f2","J":"#ffffff"}},"dj":{"rows":["..................................","..................................","............KKKKKKKKKK............","..........KKXXXXXXXXXXKK..........","........KKXXXKKKKKKKKXXXKK........",".......KXXXKBBBBBBBBBBKXXXK.......","......KXXKBBBBBBBBBBBBBBKXXK......","......KXKBBBBBBBBBBBBBBBBKXK......",".....KXXBBBBBBBBBBBBBBBBBBXXK.....","....KXXKBBBBBBBBBBBBBBBBBBKXXK....","....KXXBBBBBBBBBBBBBBBBBBBBXXK....","....KXKBLBLBLBLBLBLBLBLBLBBKXK....","....KXKBLBLBLBLBLBLBLBLBLBBKXK....","....KXKBLBLBLBLBLBLBLBLBLBBKXK....","...KKXKBLBLBLBLBLBLBLBLBLBBKXKK...","..KxXXXXbbbbbbbbbbbbbbbbbbXXXXxK..","..KxXXXXKSSSSSSSSSSSSSSssKXXXXxK..","..KxXYYXSSGGGGGSSSSGGGGGsSXYYXxK..","..KxXYYXSGGWSSGGSSGGWSSGGsXYYXxK..","..KxXYYXGGSSSSSGSSGSSSSsGsXYYXxK..","..KxXYYXSGSWEWSGGGGSWEWsGsXYYXxK..","..KxXYYXSGSSSSSGSSGSSSSsGsXYYXxK..","..KxXYYXSGGSSSGGsSGGSSSGGsXYYXxK..","..KxXXXXSSGGGGGSsSSGGGGGssXXXXxK..","..KxXXXXKSSSSSSSssSSSSSsssXXXXxK..","...KKKKKKSSSSSSsSSsSSSSsssKKKKK...","........KSSSSMMMMMMMMSSssK........",".........KSSMMMMMMMMMMSssK........","..........KMSSSRRRRSSSMKK.........","..........KmSmSSSSSmSSSK..........","...........KKSSSmmSSSmK...........","............KsmSSSmSsK............",".........KKKKssssssssKKKK.........",".......KKTTTTsSSSSSSsTTTTKK.......",".....KKTtTTTTsSSSSSSsTTTTtTKK.....","...KKTTTtTTTTTTTTTTTTTTTTtTTTKK...",".KKTTTTTTtTTTTTTTTTTTTTTtTTTTTTKK.","KTTTTTTTTtTTTTTTTTTTTTTTtTTTTTTTTK","TTTTTTTTTTtTTTTTTTTTTTTtTTTTTTTTTT","TTTTTTTTTTtTTTTTTTTTTTTtTTTTTTTTTT"],"pal":{"K":"#1b1433","B":"#c9a7e8","b":"#a884cf","L":"#b693dc","S":"#f2c4a8","s":"#dba184","h":"#fbe0cf","G":"#e0577f","g":"#a8324f","W":"#ffffff","E":"#4f78a8","M":"#7a5236","m":"#d4a58c","T":"#ffffff","t":"#d6d4e6","H":"#8a7558","R":"#c97368","X":"#ff2e88","x":"#c2185b","Y":"#ffd600"}}};
+const HEAD_LINES = ['Dance! Dance! Dance!','Have the funs!','Shake it off!','I see you baby','Keep on moving!',"Let’s goooooo!"];
+function headSvg(h){
+  const rows = h.rows, W = rows[0].length, Hh = rows.length; let d = {};
+  rows.forEach((r, y) => { let x = 0; while (x < W){ const c = r[x]; if (c === '.'){ x++; continue; } let e = x; while (e < W && r[e] === c) e++; (d[c] = d[c] || []).push(`M${x} ${y}h${e - x}v1h-${e - x}z`); x = e; } });
+  return `<svg viewBox="0 0 ${W} ${Hh}" shape-rendering="crispEdges">` + Object.entries(d).map(([c, p]) => `<path fill="${h.pal[c]}" d="${p.join('')}"/>`).join('') + '</svg>';
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let headQ = [], lineQ = [], headTimer = null;
+function nextOf(q, all, last){ if (!q.length){ q.push(...shuffle(all)); if (q[0] === last && q.length > 1) q.push(q.shift()); } return q.shift(); }
+let lastHead = null, lastLine = null;
+function showHead(){
+  const box = $('heads');
+  const busy = !$('cd').classList.contains('hidden') || !$('reveal').classList.contains('hidden') || document.hidden;
+  if (busy){ headTimer = setTimeout(showHead, 15000); return; }
+  const who = lastHead = nextOf(headQ, Object.keys(HEADS), lastHead);
+  const line = lastLine = nextOf(lineQ, HEAD_LINES, lastLine);
+  box.innerHTML = `<div class="hd">${headSvg(HEADS[who])}</div><div class="say"><div class="sh"></div><div class="px"><div class="in">${esc(line)}</div></div><div class="tail"><i></i></div></div>`;
+  box.classList.add('on');
+  const hd = box.querySelector('.hd'), say = box.querySelector('.say');
+  setTimeout(() => { hd.classList.add('wig'); say.classList.add('show'); }, 750);
+  setTimeout(() => { say.classList.remove('show'); hd.classList.remove('wig'); hd.classList.add('out'); }, 8000);
+  setTimeout(() => { box.classList.remove('on'); box.innerHTML = ''; }, 8700);
+  headTimer = setTimeout(showHead, HEAD_EVERY);
+}
+const HEAD_EVERY = (+params.get('heads') || 120) * 1000;   // ?heads=10 zum Testen
+function startHeads(){ if (headTimer) return; headTimer = setTimeout(showHead, HEAD_EVERY); }
+
 async function startParty(){
   $('setup').classList.add('hidden');
   $('host').classList.remove('hidden'); $('gear').classList.remove('hidden'); $('fsBtn').classList.remove('hidden');
   FB.base = LS.get('fb', '');
+  startHeads();
   S = LS.get('state', null) || {};
   // Fester Raum, damit der gedruckte QR-Code auf jedem Rechner passt
   const FIXED_ROOM = 'qqtb43kp';
