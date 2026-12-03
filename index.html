@@ -80,7 +80,7 @@
   @keyframes twinkle{50%{transform:scale(.4);opacity:.3}}
   #sky .lbl{position:absolute;right:2vw;bottom:2vh;font:700 12px var(--f2);color:var(--ink);background:var(--cream);padding:8px 12px;clip-path:var(--steps-s)}
   #bgv{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#000}
-  #bgv iframe,#bgvPlayer{position:absolute;top:50%;left:50%;width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;transform:translate(-50%,-50%) scale(1.15);border:0}
+  #bgv iframe,#bgvPlayer{position:absolute;top:50%;left:50%;width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;transform:translate(-50%,-50%) scale(1.34);border:0}
   #bgvShade{position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(20,10,50,var(--shade,.15))}
   #scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 
@@ -423,6 +423,16 @@
   .g-zoom{animation:gzoom .35s steps(2) 1}
   @keyframes gzoom{50%{transform:scale(1.06) translateX(-2%)}}
   #bgv.g-jit iframe,#bgv.g-zoom iframe{will-change:transform}
+  /* Beamer: größere Schrift für die vier Songs */
+  .host{grid-template-columns:minmax(520px,38vw) 1fr minmax(170px,11.5vw)}
+  .host .cand .in{gap:16px;padding:9px 16px}
+  .host .cand .cover{width:clamp(64px,5vw,100px);height:clamp(64px,5vw,100px)}
+  .host .cand .meta .t{font-size:clamp(22px,1.8vw,40px);line-height:1.1}
+  .host .cand .a{font-size:clamp(16px,1.3vw,28px);margin:3px 0 8px}
+  .host .cand .rk{font-size:clamp(18px,1.6vw,30px)}
+  .host .cand .pct{font-size:clamp(22px,2vw,40px)}
+  .host .cand .cnt{font-size:clamp(13px,1vw,19px)}
+  .host .cand .score{min-width:4.2em}
 </style>
 </head>
 <body>
@@ -432,7 +442,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 09:25 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 14:35 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -457,6 +467,7 @@
     <h3><span class="num">3</span> Bei Spotify anmelden</h3>
     <p id="loginMsg" class="muted">Du brauchst Spotify Premium. Nur du meldest dich an, die Gäste nicht.</p>
     <div class="row"><button id="loginBtn">Mit Spotify anmelden</button><button id="logoutBtn" class="ghost small hidden">Abmelden</button></div>
+    <div class="muted" id="spWho"></div>
   </div></div></div>
 
   <div class="step card" id="st4" style="--c:var(--c-sky)"><div class="px"><div class="in">
@@ -595,7 +606,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 09:25 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 14:35 · Candy</p>
   </section>
 </div></div></div>
 
@@ -881,7 +892,7 @@ const SP = {
     LS.set('pkce', verifier);
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    const q = new URLSearchParams({ response_type:'code', client_id:this.clientId, scope:SCOPES, code_challenge_method:'S256', code_challenge:challenge, redirect_uri:REDIRECT });
+    const q = new URLSearchParams({ response_type:'code', client_id:this.clientId, scope:SCOPES, code_challenge_method:'S256', code_challenge:challenge, redirect_uri:REDIRECT, show_dialog:'true' });
     location.href = 'https://accounts.spotify.com/authorize?' + q;
   },
   async handleCallback(){
@@ -1021,7 +1032,9 @@ async function showSetup(){
     const logged = !!SP.tok;
     $('st3').classList.toggle('done', logged);
     $('logoutBtn').classList.toggle('hidden', !logged);
-    $('loginBtn').textContent = logged ? 'Neu anmelden' : 'Mit Spotify anmelden';
+    $('loginBtn').textContent = logged ? 'Mit anderem Konto anmelden' : 'Mit Spotify anmelden';
+    $('spWho').textContent = '';
+    if (logged) SP.json('/me').then(me => { $('spWho').textContent = `Angemeldet als: ${me.display_name || me.id} (${me.id})`; }).catch(() => {});
     const pl = LS.get('playlist', null);
     $('st4').classList.toggle('done', !!pl);
     $('startBtn').disabled = !(fbOk && logged && pl);
@@ -1175,6 +1188,9 @@ async function startParty(){
   $('host').classList.remove('hidden'); $('gear').classList.remove('hidden'); $('fsBtn').classList.remove('hidden');
   FB.base = LS.get('fb', '');
   S = LS.get('state', null) || {};
+  // Fester Raum, damit der gedruckte QR-Code auf jedem Rechner passt
+  const FIXED_ROOM = 'qqtb43kp';
+  if (S.room !== FIXED_ROOM && !DEMO){ S.room = FIXED_ROOM; }
   if (!S.room){ S.room = randId(8); }
   S.played = S.played || [];
   S.lead = S.lead || 25; S.minVote = S.minVote || 45;
