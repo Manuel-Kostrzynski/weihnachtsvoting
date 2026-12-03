@@ -186,7 +186,7 @@
   #cd .spark{position:absolute;width:3vw;height:3vw;background:var(--yellow);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:twinkle .6s steps(2) infinite}
   @keyframes pxpop{0%{transform:scale(2.2);opacity:0}30%{transform:scale(.85);opacity:1}55%{transform:scale(1.08)}100%{transform:scale(1)}}
   @keyframes pxzero{0%{transform:scale(.2) rotate(0)}60%{transform:scale(1.3) rotate(360deg)}100%{transform:scale(1) rotate(360deg)}}
-  #cdFlash{position:fixed;inset:0;z-index:45;pointer-events:none;background:#fff;opacity:0}
+  #cdFlash{display:none!important;position:fixed;inset:0;z-index:45;pointer-events:none;background:#fff;opacity:0}
   #cdFlash.go{animation:flash .4s steps(2)}
   @keyframes flash{0%{opacity:.85}100%{opacity:0}}
 
@@ -432,7 +432,7 @@
   <div class="head">
     <div class="pill"><span><b class="rb">MUSIK-VOTING</b></span></div>
     <h1>Was läuft als Nächstes?</h1>
-    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 00:20 · Candy</p>
+    <p class="intro" style="margin:0">Einmal einrichten, dann läuft die Abstimmung von allein. Alle Einstellungen bleiben in diesem Browser gespeichert. · Version 03.12. 09:25 · Candy</p>
   </div>
 
   <div class="step card" id="st1" style="--c:var(--c-lilac)"><div class="px"><div class="in">
@@ -595,7 +595,7 @@
       <button id="btnResetPlayed" class="small ghost">Gespielte Songs zurücksetzen</button>
     </div>
     <p id="dbg" class="muted" style="font-size:13px;margin-top:12px"></p>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 00:20 · Candy</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Version 03.12. 09:25 · Candy</p>
   </section>
 </div></div></div>
 
@@ -1702,7 +1702,6 @@ function countdownLoop(){
   el.className = 'num';
   void el.offsetWidth;                       // Animation neu starten
   el.className = 'num ' + (n === 0 ? 'zero' : 'pop');
-  if (n <= 3){ const f = $('cdFlash'); f.className = ''; void f.offsetWidth; f.className = 'go'; }
 }
 function showReveal(c){
   $('cd').classList.add('hidden'); cdLast = null;
@@ -1713,7 +1712,6 @@ function showReveal(c){
     <div class="txt"><div class="eb">▶ LÄUFT ALS NÄCHSTES</div><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artist)}</div><div class="pbar knob"><i style="width:4%"></i></div></div></div></div></div></div>`;
   tint($('rvCard'), c.img, PALETTE[wi % PALETTE.length]);
   r.classList.remove('hidden');
-  const fl = $('cdFlash'); fl.className = ''; void fl.offsetWidth; fl.className = 'go';
   confetti(160);
   revealUntil = Date.now() + 7000;
   setTimeout(() => { if (Date.now() >= revealUntil - 50){ r.classList.add('hidden'); r.innerHTML = ''; } }, 7000);
